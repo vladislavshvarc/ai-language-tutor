@@ -22,7 +22,7 @@ SEVERITY (ERROR = wrong or misleading for the learner, WARN = unclear or weak) |
 End with "No findings" if there are none. Don't report style preferences.
 ```
 
-Then fix every ERROR and the WARNs you agree with, run `lesson_check.py --draft` again, and note the review in the session file ("review: 3 errors fixed - …"). If you disagree with a finding, say why in the session file instead of ignoring it.
+Then fix every ERROR and the WARNs you agree with, run `lesson_check.py --draft` again, and tell the learner in one line what the review changed ("review: 3 errors fixed - …"). If you disagree with a finding, say why there instead of ignoring it.
 
 ## Checklist
 
@@ -47,7 +47,7 @@ Then fix every ERROR and the WARNs you agree with, run `lesson_check.py --draft`
 - The question adds no premise the text doesn't have and points to one moment and one speaker; another speaker's line doesn't also answer it.
 - `choice` items: exactly one option is right; no distractor is also correct (a synonym, the other gender of a noun that has both, an equally correct word order); the prompt doesn't contain or describe its own answer.
 - A dictation line is not the answer to another question.
-- The rubric lists the accepted variants (other correct word orders, question forms, synonyms) and says how to score; exam totals add up (count of items = total, pass mark stated).
+- The rubric lists the accepted variants (other correct word orders, question forms, synonyms) and says how to score; exam totals add up per section (`exam`: count of items = total; `exam-retelling`: 1 point per `point` item) and the pass mark (80% of both together) is stated.
 
 **Structure**
 - Instructions match the items: the number of points, ① ② ③ checklists, what the learner must write or say; speaking is `point` items + one `upload`, no answer fields.

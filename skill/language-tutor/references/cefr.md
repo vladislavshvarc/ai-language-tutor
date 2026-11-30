@@ -2,10 +2,10 @@
 
 ## Levels in one line each (what the learner can do)
 
-| Level | Can do | Reading length | Writing task length |
+| Level | Can do | Reading length | Short text length (`writing`, every 2-3 lessons) |
 |---|---|---|---|
 | A0 | nothing yet / a few words | 3-5 very short sentences | 2-3 sentences with a model given |
-| A1 | introduce self, simple present, everyday nouns, basic questions | 60-100 words | 3-5 sentences (30-50 words) |
+| A1 | introduce self, simple present, everyday nouns, basic questions | 60-100 words | 2-5 sentences (~40 words) |
 | A2 | past events, routines, shopping, directions, simple connectors | 100-150 words | 50-80 words |
 | B1 | narrate, give opinions with reasons, handle travel situations | 150-250 words | 100-150 words |
 | B2 | argue, hypotheticals, most tenses/moods, abstract topics | 250-400 words | 150-250 words |
@@ -27,7 +27,7 @@ Scoring → level (adjust using judgement on *which* items were right):
 - A2 tier mostly right, B1 mostly wrong → **A2**
 - B1 mostly right → **B1**; B2 mostly right → **B2** (suggest a C1 check later if everything was right)
 
-Tell the learner the level, one sentence on why ("you know articles and present tense well; past tense is the next step"), and that it can change as they go. Save score and level to progress.md.
+Tell the learner the level, one sentence on why ("you know articles and present tense well; past tense is the next step"), and that it can change as they go. Save them with `tutor.py init --level` and `tutor.py level-set --why "placement 9/15"`.
 
 ## Topic bank (don't repeat topics in the history; related-but-new is fine)
 
@@ -36,9 +36,9 @@ Tell the learner the level, one sentence on why ("you know articles and present 
 - **B1**: job interview, complaining about a product, planning a holiday, news story (adapted), environment in my city, a film review, a problem with a neighbour, online shopping returns, a festival or tradition
 - **B2+**: work-life balance debate, a real news article, technology & privacy, a podcast excerpt, negotiation at work, a short story extract, cultural differences, economy basics
 
-Use the learner's interests from progress.md "Preferences" when choosing among these (e.g. someone who works with deliveries may enjoy "a delayed parcel").
+Use the learner's interests from the `preference` notes in `tutor.py brief` when choosing among these (e.g. someone who works with deliveries may enjoy "a delayed parcel").
 
 ## Level-up / level-down
 
-- **Suggest level-up** when the last 3 topic exams at the current level are all ≥ 90%, or 5 of the last 6 are ≥ 85%. Offer a short level-up check (6-8 items from the next tier). Pass ≥ 75% → update Level + Level history in progress.md.
+- **Suggest level-up** when the last 3 topic exams at the current level (exam scores: `tutor.py lesson-show`, or `sessions` in the `dash` file) are all ≥ 90%, or 5 of the last 6 are ≥ 85%. Offer a short level-up check (6-8 items from the next tier). Pass ≥ 75% → `tutor.py level-set --level <new> --date <today> --why "level-up check 7/8"`.
 - **Suggest easing** when 2 exams in a row fail (< 80%): offer an extra review session or a simpler topic before moving on; don't lower the level without the learner agreeing.

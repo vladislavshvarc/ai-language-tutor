@@ -18,9 +18,18 @@ Reports layout and audio problems the learner has complained about:
   WARN   a city in more than 2 sections, two scene sections in the same place, or a city / place /
          title already used by the scene sections of the --previous lessons
   ERROR  speaking with typed answer fields instead of `point` items + one recording
+  ERROR  exam-retelling with items other than `point` + exactly one `upload`
   ERROR  a choice question that contains its own answer ("un ___ (gâteau)")
   WARN   no lesson.grammar {known, later} (what the learner has / hasn't been taught)
   INFO   grammar section without material.videos
+  ERROR  lesson has `parts` but a section has no `part`, a `part` outside 1..len(parts), or sections not in part order
+  WARN   lesson without `parts`
+  WARN   vocab / grammar / reading / listening test with more than 3 typed items (`text` / `long`, a dictation line included)
+  WARN   listening with more than 1 dictation line (`text` item with `dictation: true`)
+  WARN   flashcards deck with more than 3 `sentence` cards, or a `repeat_missed_from` deck with more than 6 own cards
+  ERROR  `repeat_missed_from` that is not the key of an earlier flashcards section
+  WARN   translation with more than 5 items
+  WARN   exam with a `long` item (the retelling is a separate voice section `exam-retelling`: `point` items + one `upload`)
 Exit code 1 if there is any ERROR.
 """
 import json
@@ -118,8 +127,41 @@ def main(path, previous=(), draft=False):
     if previous or "-v" in sys.argv:
         for k, v in sc.items():
             print(f"scene {k:12s} {v['title'][:34]:34s} cities: {', '.join(v['cities']) or '-'} · places: {', '.join(v['places']) or '-'}")
+    lesson_parts = d.get("parts")
+    if not lesson_parts:
+        out.append(("WARN", "lesson", "parts", "no lesson.parts - a new lesson is split into sittings (Понять / Потренировать / Сказать)"))
+    last_part = 0
+    decks = []
     for s in d.get("sections", []):
         key = s.get("key", "?")
+        base = re.sub(r"[-_]?\d+$", "", key)
+        items = (s.get("test") or {}).get("items") or []
+        if lesson_parts:
+            part = s.get("part")
+            if not isinstance(part, int) or isinstance(part, bool) or not 1 <= part <= len(lesson_parts):
+                out.append(("ERROR", key, "part", f"`part` must be a number 1..{len(lesson_parts)}, got {part!r}"))
+            elif part < last_part:
+                out.append(("ERROR", key, "part", f"part {part} comes after part {last_part} - sections must follow the order of the sittings"))
+            else:
+                last_part = part
+        typed = [i for i in items if i.get("type", "text") in ("text", "long")]
+        if base in ("vocab", "grammar", "reading", "listening") and len(typed) > 3:
+            out.append(("WARN", key, "test", f"{len(typed)} typed items - at most 3 (choice / point / upload / cards are lighter)"))
+        if base == "listening" and sum(1 for i in items if i.get("dictation")) > 1:
+            out.append(("WARN", key, "test", "more than 1 dictation line"))
+        if base == "translation" and len(items) > 5:
+            out.append(("WARN", key, "test", f"{len(items)} sentences to translate - at most 5"))
+        if s.get("kind") == "exam" and any(i.get("type") == "long" for i in items):
+            out.append(("WARN", key, "test", "exam has a typed `long` retelling - make it a separate `exam-retelling` section with `point` items + one `upload`"))
+        if s.get("kind") == "flashcards":
+            cards = s.get("cards") or []
+            if sum(1 for c in cards if c.get("mode") == "sentence") > 3:
+                out.append(("WARN", key, "cards", "more than 3 `sentence` cards in a deck"))
+            if s.get("repeat_missed_from") and len(cards) > 6:
+                out.append(("WARN", key, "cards", f"{len(cards)} own cards in a deck that repeats missed cards - at most 6"))
+            if "repeat_missed_from" in s and s["repeat_missed_from"] not in decks:
+                out.append(("ERROR", key, "repeat_missed_from", f"{s['repeat_missed_from']!r} is not the key of an earlier flashcards section"))
+            decks.append(key)
         for where, txt in texts(s):
             for label, _ in BTN.findall(txt):
                 parts = [p for p in re.split(r",|·|…|\.\.\.|;", label) if p.strip()]
@@ -144,6 +186,12 @@ def main(path, previous=(), draft=False):
                 out.append(("ERROR", key, "test", f"answer fields ({', '.join(typed)}) in speaking - use `point` items + one `upload` (one voice message, no typing)"))
             if sum(1 for i in its if i.get("type") == "upload") != 1:
                 out.append(("ERROR", key, "test", "speaking needs exactly one `upload` item"))
+        if key == "exam-retelling":
+            other = [str(i.get("id")) for i in items if i.get("type", "text") not in ("point", "upload")]
+            if other:
+                out.append(("ERROR", key, "test", f"items {', '.join(other)} in exam-retelling - only `point` items + one `upload` (one voice message, no typing)"))
+            if sum(1 for i in items if i.get("type") == "upload") != 1:
+                out.append(("ERROR", key, "test", "exam-retelling needs exactly one `upload` item"))
         m = s.get("material") or {}
         if m.get("audio_url") and not m.get("transcript"):
             out.append(("WARN", key, "material", "listening audio has no material.transcript"))

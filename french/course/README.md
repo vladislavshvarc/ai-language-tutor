@@ -17,7 +17,7 @@ course/
   CHANGELOG.md     what was changed and why
 ```
 
-Learner-specific data is **not** in this folder: each learner's position in the course lives in `../course-progress.md`, their mistakes in `../mistakes.md`. So the `course/` folder can be copied to someone else as is.
+Learner-specific data is **not** in this folder: each learner's position in the course and their mistakes live in their own `languages.db` (`script/tutor.py brief`, `course-set`, `mistake-list`). So the `course/` folder can be copied to someone else as is.
 
 ## Unit file format
 
@@ -49,7 +49,7 @@ status: draft            # draft | reviewed | validated
 
 ## Sharing
 
-Copy the `course/` folder into another learner's `languages/french/` folder. Their tutor will use it as is and keep their own `course-progress.md`.
+Copy the `course/` folder into another learner's `languages/french/` folder. Their tutor will use it as is and record their own position with `script/tutor.py course-set`.
 
 ## Video channels
 

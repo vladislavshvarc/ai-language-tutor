@@ -12,7 +12,7 @@
 - *tener* for age/hunger/cold/fear: *tengo 30 años, tengo hambre*.
 - *estar* for location & temporary states (*la panadería está al lado de la estación*); *ser* for events' location (*la fiesta es en mi casa*).
 - *perder el tren* (miss the train), *coger/tomar un taxi* (coger is vulgar in much of Latin America - teach *tomar* if the learner targets LatAm).
-- Register: tú vs usted; ask whether the learner targets Spain or Latin America (vosotros vs ustedes) and store it in progress.md Preferences.
+- Register: tú vs usted; ask whether the learner targets Spain or Latin America (vosotros vs ustedes) and store it with `tutor.py note-add --kind preference`.
 
 ## Pronunciation trouble spots
 - Single tap **r** vs trilled **rr** (*pero / perro*) - Russian speakers usually do rr well, but over-trill single r.

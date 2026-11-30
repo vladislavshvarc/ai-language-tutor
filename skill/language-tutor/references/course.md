@@ -10,15 +10,16 @@ languages/<language>/
     units/<id>-<slug>.md  one unit per file (format below)
     audio/<id>/           audio clips made for a unit + clips.md (file → text); reused
     CHANGELOG.md          | date | version | units | change | why |
-  course-progress.md      this learner's position: | id | unit | level | status |
 ```
+
+This learner's position in the course is not a file: it is the `course_units` table of `languages.db` (storage.md), written with `tutor.py course-set` and shown by `tutor.py brief`. A unit without a row counts as `-` (not started).
 
 ## When the course is missing
 
 At language setup (SKILL.md §1a), or the first time a session needs a grammar unit and `<language>/course/` doesn't exist:
 
 1. Ask once: generate a new course, or use one the learner already has (another learner's / teacher's `course/` folder - copy it in, run `course_check.py`, and use it as is).
-2. Generating: write `README.md`, then `syllabus.md`, then **every unit file**, then `CHANGELOG.md` (version 1, all units `draft`), then `course-progress.md` for this learner. Run `scripts/course_check.py <dir>/course --progress <dir>/course-progress.md` and fix every error before using the course. Tell the learner the course exists and that they can review/edit it.
+2. Generating: write `README.md`, then `syllabus.md`, then **every unit file**, then `CHANGELOG.md` (version 1, all units `draft`). The learner's position needs nothing yet - every unit starts as `-`. Run `script/course_check.py <root>/<language>/course --language <language>` (with `--db <root>/languages.db` when running a copy outside `<root>/script/`) and fix every error before using the course. Tell the learner the course exists and that they can review/edit it.
    - Write the units in batches (e.g. by level) - it is a lot of text; that's expected and only happens once per language.
    - Course language: English by default (shareable); the tutor translates explanations into the learner's explanation language at lesson time. Use another course language only if the learner asks.
 
@@ -58,23 +59,23 @@ status: draft            # draft | reviewed | validated
 ## Videos            optional | Video | Channel | Start | Covers | Added |  - YouTube explanations (below)
 ```
 
-Quality bar: every example and answer must be correct standard language - double-check accents, agreement and irregular forms; keep explanations short and practical; traps should come from real learner errors (mistakes.md of any learner using the course is the best source).
+Quality bar: every example and answer must be correct standard language - double-check accents, agreement and irregular forms; keep explanations short and practical; traps should come from real learner errors (the recurring mistakes of any learner using the course are the best source).
 
-## Using a unit in a session
+## Using a unit in a lesson
 
-1. Next unit = the first in `course-progress.md` that is `current`, `review` or `-` (in syllabus order). If the last unit's test was < 80%, start with a short review of it (new items, same rules) and mark it `review` until passed. **Never run ahead of the course.** A unit is taught only when its prerequisites are done (`course_check.py --progress` warns otherwise). The roadmap is built around the course order - each topic is chosen to fit the next units, not the other way round. When a topic needs a construction from a later unit (je voudrais du café before the partitive, je m'appelle before reflexive verbs), teach it as a fixed phrase in the vocabulary, without the rule, and don't count slips in it as errors. (The French course for this learner ran ahead - G7, G8, G9 and G2 before G1 and G3 - and the checker kept marking gender, articles and conjugation he had never been taught; fixed 2026-10-08.)
-2. Read the unit file. Build the session's grammar section from it:
-   - **one theme per lesson**: if the unit has a `## Lesson parts` section, teach the next part only; if it doesn't and it holds more than one separate rule, add `## Lesson parts` to the unit first (bump `version`, CHANGELOG row) and teach part 1. In `course-progress.md` write `current - part 1/2 …`. Never put a pronunciation unit into the grammar section - it gets its own short section (lesson-steps.md).
-   - material = Explanation + Forms + 4-8 Examples, translated into the learner's explanation language; add "your mistakes this unit fixes" from mistakes.md; for pronunciation units add audio (below).
-   - test = 6-10 items from the **Practice bank** (rotate items between sessions; add new ones when reviewing), rubric = their answers + "Accept also".
+1. Next unit = the first unit in syllabus order that is `current`, `review`, `partly` or `-` in `brief`'s course units (a unit not listed there is `-`; `course_check.py --language` prints them as "Next units in course order"). If the last unit's test was < 80%, start with a short review of it (new items, same rules) and keep it `review` (`course-set`) until passed. **Never run ahead of the course.** A unit is taught only when its prerequisites are done (`course_check.py --language` warns otherwise). The roadmap is built around the course order - each topic is chosen to fit the next units, not the other way round. When a topic needs a construction from a later unit (je voudrais du café before the partitive, je m'appelle before reflexive verbs), teach it as a fixed phrase in the vocabulary, without the rule, and don't count slips in it as errors. (The French course for this learner ran ahead - G7, G8, G9 and G2 before G1 and G3 - and the checker kept marking gender, articles and conjugation he had never been taught; fixed 2026-10-08.)
+2. Read the unit file. Build the lesson's grammar section (sitting 2) from it:
+   - **one theme per lesson**: if the unit has a `## Lesson parts` section, teach the next part only; if it doesn't and it holds more than one separate rule, add `## Lesson parts` to the unit first (bump `version`, CHANGELOG row) and teach part 1. Record it with `tutor.py course-set --unit <id> --status current --date <today> --note "part 1/2 …"` (`partly` once some parts are done). Never put a pronunciation unit into the grammar section - it gets its own short section (lesson-steps.md).
+   - material = Explanation + Forms + 4-8 Examples, translated into the learner's explanation language; add "your mistakes this unit fixes" from the learner's mistakes (`brief`); for pronunciation units add audio (below).
+   - test = 6-10 items from the **Practice bank** (rotate items between sessions; add new ones when reviewing) - mostly as `choice` items (a blank to fill = a `choice` with one `___`), at most 2-3 typed `text` items (lesson-steps.md, "Typed items"); rubric = their answers + "Accept also".
    - drills / flashcard distractors = **Mistake patterns** + the learner's own mistakes.
-   - "known" check = the **Quick check** (3/3 → mark `known`).
-3. The rest of the session uses the unit: reading contains it, translation and writing practise it, the exam has 2-3 items on it.
-4. After the test: `course-progress.md` → `done <date> <score>` (≥ 80%) or `review`; next unit → `current`.
+   - "known" check = the **Quick check** (3/3 → `course-set --status known`).
+3. The rest of the lesson uses the unit: the reading (sitting 1, before the grammar) already contains its forms, translation and - when it is due - the short text practise it, the exam has 2-3 items on it.
+4. After the test: `tutor.py course-set <language> --unit <id> --status done --date <date> --score 8/10` (≥ 80%) or `--status review`; next unit `--status current` (after a workbook lesson, `sync` hands you the score as `course_hint`). Each call adds a dated line to the unit's note, so its history stays. Rules that waited for this unit (`tutor.py mistake-list --status later`, `later_unit` = this unit) now count: `mistake-set --rule <rule> --status active --clear-later-unit`.
 
 ## Audio for units
 
-Pronunciation units (and any unit where hearing helps) get short clips - one per word or example, never a list in one clip: generate with `tts.py --each --vary --verify` (media.md), save to `course/audio/<unit id>/` as .webm and list them in `clips.md` (file → exact text). Next time - and for other learners - reuse the files instead of generating new ones. For the workbook, upload the clips as assets once per workbook and keep the uploaded ids in the learner's own notes (e.g. `<language>/sessions/` or the lesson JSON), not in the course folder.
+Pronunciation units (and any unit where hearing helps) get short clips - one per word or example, never a list in one clip: generate with `tts.py --each --vary --verify` (media.md), save to `course/audio/<unit id>/` as .webm and list them in `clips.md` (file → exact text). Next time - and for other learners - reuse the files instead of generating new ones. For the workbook, upload the clips as assets once per workbook and keep the uploaded ids in the lesson JSON (`tutor.py lesson-save`), not in the course folder.
 
 ## Videos for units
 
@@ -98,8 +99,8 @@ The videos go into the section's `material.videos` (grammar or sounds) (link car
 
 - When a lesson shows a unit is unclear or wrong (a learner keeps failing because of how something is explained, an answer key is wrong, a better example exists): fix the unit file, bump its `version`, add a CHANGELOG row (date, version, unit, change, why), and mention it to the learner in one line.
 - "Review unit G14" / "validate the A2 units": re-read the unit(s) critically (language correctness, clarity, practice answers), fix, run `course_check.py`, set `status: reviewed`. `validated` is for the learner/teacher to set after a native-speaker check or after several learners used it without problems - don't set it yourself.
-- Never delete a learner's progress when changing the course; if unit ids change, update `course-progress.md` to match and say so in the CHANGELOG.
+- Never delete a learner's progress when changing the course; if unit ids change, record the learner's position under the new ids with `course-set` (the old rows keep their history) and say so in the CHANGELOG.
 
 ## Sharing
 
-The `course/` folder contains no personal data, so it can be given to another learner: they put it in their `languages/<language>/` folder; their tutor validates it with `course_check.py`, creates their own `course-progress.md`, and uses it.
+The `course/` folder contains no personal data, so it can be given to another learner: they put it in their `languages/<language>/` folder; their tutor validates it with `course_check.py`, starts their own position in their database (`course-set`), and uses it.

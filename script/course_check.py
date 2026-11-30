@@ -4,7 +4,7 @@
 Usage
   course_check.py <languages-root>/<language>/course            # full report
   course_check.py <course-dir> --unit G14                         # one unit
-  course_check.py <course-dir> --progress ../course-progress.md   # also check the learner tracker
+  course_check.py <course-dir> --language french                  # also check the learner's position (languages.db)
 
 Checks
   - syllabus.md lists every unit file and every unit file is listed
@@ -16,8 +16,9 @@ Checks
     Mistake patterns, Quick check
   - practice bank has >= 8 rows with an answer; quick check has 3 items
   - status values are draft / reviewed / validated
-  - (with --progress) every syllabus unit has a row in the tracker, and no unit was started before its
-    prerequisites (lessons running ahead of the course)
+  - (with --language) no unit was started before its prerequisites (lessons running ahead of the course);
+    the position is read from course_units in the database (--db, default <languages root>/languages.db),
+    a unit without a row counts as "-"
 
 It does not judge language correctness - that's the tutor's (and a human's) job.
 Prints a summary and exits 1 if there are errors.
@@ -25,7 +26,9 @@ Prints a summary and exits 1 if there are errors.
 import argparse
 import os
 import re
+import sqlite3
 import sys
+import urllib.parse
 
 SECTIONS = ["Goal", "Explanation", "Forms", "Examples", "Traps", "Practice bank", "Mistake patterns", "Quick check"]
 STATUSES = {"draft", "reviewed", "validated"}
@@ -53,7 +56,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("course")
     ap.add_argument("--unit")
-    ap.add_argument("--progress")
+    ap.add_argument("--db", default=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "languages.db"))
+    ap.add_argument("--language")
     a = ap.parse_args()
     d = a.course
     errors, warnings = [], []
@@ -130,30 +134,27 @@ def main():
                     errors.append(f"{uid}: video row without a YouTube link [title](url): {l[:60]}")
             if vrows:
                 with_video.append(uid)
-    if a.progress:
-        if os.path.exists(a.progress):
-            prog = open(a.progress, encoding="utf-8").read()
-            status = {}
-            for uid in order:
-                m = re.search(r"^\|\s*" + uid + r"\s*\|[^\n]*\|\s*([^|\n]*?)\s*\|\s*$", prog, re.M)
-                if not m:
-                    warnings.append(f"progress: no row for {uid}")
-                else:
-                    status[uid] = m.group(1).strip()
+    if a.language:
+        if os.path.exists(a.db):
+            conn = sqlite3.connect("file:%s?mode=ro" % urllib.parse.quote(os.path.abspath(a.db)), uri=True)
+            try:
+                status = dict(conn.execute("SELECT unit, status FROM course_units WHERE language = ? LIMIT 5000",
+                                           (a.language,)).fetchall())
+            finally:
+                conn.close()
             # order check: a unit that was started (current / partly / review / done) while one of its
             # prerequisites is still untouched ("-") means lessons ran ahead of the course
-            started = lambda st: bool(st) and st != "-" and not st.lower().startswith("known")
             for uid, title, level, prereq, path in rows:
-                if not started(status.get(uid, "-")):
+                if status.get(uid, "-") in ("-", "known"):
                     continue
                 missing = [p for p in re.findall(r"[A-Z]\d+", prereq) if status.get(p, "-") == "-"]
                 if missing:
                     warnings.append(f"progress: {uid} was started before its prerequisite(s) {', '.join(missing)} - teach those next; until then don't count {uid}-type slips that depend on them as errors")
-            nxt = [u for u in order if status.get(u, "-") in ("-", "") or status.get(u, "").lower().startswith(("next", "current", "review", "partly"))]
+            nxt = [u for u in order if status.get(u, "-") in ("-", "current", "review", "partly")]
             if nxt:
                 print("Next units in course order: " + ", ".join(nxt[:5]))
         else:
-            warnings.append(f"progress file {a.progress} not found")
+            warnings.append(f"progress database {a.db} not found")
     print(f"Units in syllabus: {len(rows)} · draft {counts['draft']} · reviewed {counts['reviewed']} · validated {counts['validated']}")
     print(f"Units with a Videos section: {len(with_video)}/{len(rows)}" + (f" ({', '.join(with_video)})" if with_video else ""))
     for e in errors:
