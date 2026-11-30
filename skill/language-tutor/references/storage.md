@@ -47,7 +47,7 @@ Read:
 | Command | Purpose |
 |---|---|
 | `languages` | every language: code, label, level, explain_lang, name, workbook_url, paused_at |
-| `brief french` | session start: problems, level, workbook URL, where a pause stopped, current lesson, sitting and step (`fr-people-2 · Люди вокруг · sitting 2/3 «Потренировать» · step 6/11: <label>`; no sitting for a lesson without `parts`), the short text (`short text: last in fr-intro-6 (2026-11-20), 2 lessons ago` or `short text: never yet`, then `→ include a short text in the next lesson` when it is due - SKILL.md §3), roadmap, open notes (with ids), top mistakes with 2 examples, course units in use, word counts, last 3 lessons with their places |
+| `brief french` | session start: problems, level, workbook URL, where a pause stopped, current lesson, sitting and step (`fr-people-2 · Люди вокруг · sitting 2/4 «Новая тема» · step 3/10: <label>`; no sitting for a lesson without `parts`), the short text (`short text: last in fr-intro-6 (2026-11-20), 2 lessons ago` or `short text: never yet`, then `→ include a short text in the next lesson` when it is due - SKILL.md §3), roadmap, open notes (with ids), top mistakes with 2 examples, course units in use, word counts, last 3 lessons with their places |
 | `check [french]` | validates every row; `{"ok": true}` or the problem rows |
 | `lesson-show french --id fr-intro-6` | one lesson: steps with scores, tutor notes, role-play turns, pronunciation notes, recap, log |
 | `lesson-export french --last 3 --out-dir <tmp>` (or `--id <id>`) | writes `<id>.lesson.json` files - for `lesson_check.py --previous` |
@@ -64,7 +64,7 @@ Write:
 | Command | Purpose | Example |
 |---|---|---|
 | `init` | a new language | `init french --label Французский --target-lang fr --level A1 --explain-lang Russian [--name Анна] [--workbook-url <url>]` |
-| `language-set` | explanation language, learner's name, label, workbook URL, pause - only the options given change (level: `level-set`) | `language-set french --explain-lang English` · `--workbook-url <url>` · `--paused-at "sitting 2, translation half done"` · `--clear-pause` |
+| `language-set` | explanation language, learner's name, label, workbook URL, pause - only the options given change (level: `level-set`) | `language-set french --explain-lang English` · `--workbook-url <url>` · `--paused-at "sitting 3, translation half done"` · `--clear-pause` |
 | `level-set` | level change + history row | `level-set french --level A1 --date 2026-11-27 --why "placement 9/15"` |
 | `topic-plan` | add / re-plan roadmap rows; rows already `done` are kept | `topic-plan french --file plan.json` with `[{"position": 3, "title": "Моё утро", "grammar": "возвратные глаголы", "status": "next"}]` |
 | `note-add` / `note-close` | preference or open item / close one by its id from `brief` | `note-add french --kind preference --text "просит тексты короче"` · `note-close french --id 4 --date 2026-11-27` |
@@ -89,12 +89,12 @@ Codes the commands accept: lesson kind `lesson` / `exam` / `retake`; section sta
 
 ### A step's result (`section-save`)
 
-The same JSON as the page's `sub` document: `{"section": "<key>", "kind": "lesson", "label": "Заход 3 · Короткий текст", "status": "done", "answers": {...}, "feedback": {"score": 6, "total": 8, "items": [...], "summary": "...", "mistakes": [...]}, "drill_score": "3/4"}` - `kind` and `label` are required; `status` only `open` / `done` / `skipped`; for flashcards `cards` gives the score. Any other field (`turns`, `pronunciation: {"by": "tutor", "transcript_heard": "...", "notes": ["..."]}`, `text`) is kept whole. Saving the same key again replaces the step. For a step that came from the workbook, start from its dumped sub file and keep its `updated` field, so the next `sync` knows it is already applied.
+The same JSON as the page's `sub` document: `{"section": "<key>", "kind": "lesson", "label": "Этап 3 · Короткий текст", "status": "done", "answers": {...}, "feedback": {"score": 6, "total": 8, "items": [...], "summary": "...", "mistakes": [...]}}` - `kind` and `label` are required; `status` only `open` / `done` / `skipped`; for flashcards `cards` gives the score. Any other field (`turns`, `pronunciation: {"by": "tutor", "transcript_heard": "...", "notes": ["..."]}`, `text`) is kept whole. Saving the same key again replaces the step. For a step that came from the workbook, start from its dumped sub file and keep its `updated` field, so the next `sync` knows it is already applied.
 
 ## Words - Leitner rules
 
 - `word`: nouns with their article (la voiture, el coche, das Auto); verbs in the infinitive; phrases as taught. `translation` in the explanation language. `topic` = the topic slug; words met outside a lesson (e.g. in a correction) use `misc`.
-- `queued` = noted to learn (picked in the workbook, prepared for a lesson): never due, never in a review deck. It can be in this lesson's `cards-new`, and the learner may grade it there before `word-teach`: grading a queued word teaches it (`learning`, from box 1). `word-teach` makes it `learning`, box 1, due tomorrow.
+- `queued` = noted to learn (picked in the workbook, prepared for a lesson): never due, never in a review deck. It can be in this lesson's `cards-end`, and the learner may grade it there before `word-teach`: grading a queued word teaches it (`learning`, from box 1). `word-teach` makes it `learning`, box 1, due tomorrow.
 - Boxes 1-5; days to next review after landing in a box: 1, 3, 7, 14, 30. Right → box+1 (max 5), at most one promotion per day (review deck + exam on the same day count once). Nearly → same box, due tomorrow. Wrong → box 1, due tomorrow.
 - `word-add` on a word that exists already skips it (`skipped` in the output); a queued word added without `--queue` is taught with the new values.
 
@@ -102,9 +102,9 @@ The same JSON as the page's `sub` document: `{"section": "<key>", "kind": "lesso
 
 **Log a mistake the first time you see it** in a writing / speaking / translation answer too: if `brief` (or a failed `mistake-log`, which lists the closest rules) shows no fitting rule, `mistake-add` it, then `mistake-log` the example (count: 1) - so the second occurrence is recognisable as recurring. Don't log pure typos. Keep one rule per construction: reuse the existing rule's exact text rather than adding a near-duplicate.
 
-**Streak and `fixed?`.** `streak` = lessons in a row in which the learner got the construction right on the first try in an item aimed at it (a construction card, a translation sentence, an exam item) - recorded with `mistake-check`.
+**Streak and `fixed?`.** `streak` = lessons in a row in which the learner got the construction right on the first try in an item aimed at it (a `mistakes`-section item, a translation sentence, an exam item) - recorded with `mistake-check`.
 - Right → `mistake-check --result right` → streak +1, at most +1 per lesson (always pass `--lesson`, or one lucky lesson counts several times). At streak 3 the rule becomes `fixed?`.
 - Wrong or nearly, or the same error in free writing / speaking → `mistake-check --result wrong --text "..."` or `mistake-log`: streak 0, count +1, a dated example, `status: active` again.
-- A `fixed?` rule still comes back as one construction card every 4-5 lessons; a miss makes it `active` again; three more right answers (streak 6) make it `fixed`.
+- A `fixed?` rule still comes back in the `mistakes` section every 4-5 lessons; a miss makes it `active` again; three more right answers (streak 6) make it `fixed`.
 
 **Grammar not taught yet** (SKILL.md, "Only taught grammar counts"): the rule is `later` - `mistake-add --status later --later-unit G5` when it doesn't exist yet. `mistake-log` the slip as usual: on a `later` rule it adds the example and counts it but keeps the rule `later` (streak unchanged), so it is not treated as a failure. Once the unit is taught (`course-set ... done`), switch its waiting rules (`mistake-list --status later`) with `mistake-set --status active --clear-later-unit`.

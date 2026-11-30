@@ -24,7 +24,7 @@ Reports layout and audio problems the learner has complained about:
   INFO   grammar section without material.videos
   ERROR  lesson has `parts` but a section has no `part`, a `part` outside 1..len(parts), or sections not in part order
   WARN   lesson without `parts`
-  WARN   vocab / grammar / reading / listening test with more than 3 typed items (`text` / `long`, a dictation line included)
+  WARN   vocab / grammar / reading / listening / mistakes test with more than 3 typed items (`text` / `long`, a dictation line included)
   WARN   listening with more than 1 dictation line (`text` item with `dictation: true`)
   WARN   flashcards deck with more than 3 `sentence` cards, or a `repeat_missed_from` deck with more than 6 own cards
   ERROR  `repeat_missed_from` that is not the key of an earlier flashcards section
@@ -129,7 +129,7 @@ def main(path, previous=(), draft=False):
             print(f"scene {k:12s} {v['title'][:34]:34s} cities: {', '.join(v['cities']) or '-'} · places: {', '.join(v['places']) or '-'}")
     lesson_parts = d.get("parts")
     if not lesson_parts:
-        out.append(("WARN", "lesson", "parts", "no lesson.parts - a new lesson is split into sittings (Понять / Потренировать / Сказать)"))
+        out.append(("WARN", "lesson", "parts", "no lesson.parts - a new lesson is split into stages (Этап 1-4)"))
     last_part = 0
     decks = []
     for s in d.get("sections", []):
@@ -141,11 +141,11 @@ def main(path, previous=(), draft=False):
             if not isinstance(part, int) or isinstance(part, bool) or not 1 <= part <= len(lesson_parts):
                 out.append(("ERROR", key, "part", f"`part` must be a number 1..{len(lesson_parts)}, got {part!r}"))
             elif part < last_part:
-                out.append(("ERROR", key, "part", f"part {part} comes after part {last_part} - sections must follow the order of the sittings"))
+                out.append(("ERROR", key, "part", f"part {part} comes after part {last_part} - sections must follow the order of the stages"))
             else:
                 last_part = part
         typed = [i for i in items if i.get("type", "text") in ("text", "long")]
-        if base in ("vocab", "grammar", "reading", "listening") and len(typed) > 3:
+        if base in ("vocab", "grammar", "reading", "listening", "mistakes") and len(typed) > 3:
             out.append(("WARN", key, "test", f"{len(typed)} typed items - at most 3 (choice / point / upload / cards are lighter)"))
         if base == "listening" and sum(1 for i in items if i.get("dictation")) > 1:
             out.append(("WARN", key, "test", "more than 1 dictation line"))

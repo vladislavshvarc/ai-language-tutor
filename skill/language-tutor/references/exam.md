@@ -2,7 +2,7 @@
 
 ## Its own sitting
 
-The exam is sitting 4, «Экзамен», of the topic's last lesson (that lesson's `parts` has 4 entries; no other lesson has it), after sitting 3. In the workbook it is two sections, both `kind: "exam"`: `exam` (blocks A-D and F) and `exam-retelling` (block E, by voice). The retelling needs its own section: the page treats every item of a section with a `point` item as a voice task point.
+The exam is sitting 5, «Экзамен», of the topic's last lesson (that lesson's `parts` has 5 entries; no other lesson has it), after sitting 4. In the workbook it is two sections, both `kind: "exam"`: `exam` (blocks A-D and F) and `exam-retelling` (block E, by voice). The retelling needs its own section: the page treats every item of a section with a `point` item as a voice task point.
 
 ## Composition - 15-20 points, mostly choice
 
@@ -17,14 +17,14 @@ The exam is sitting 4, «Экзамен», of the topic's last lesson (that less
 
 Total the points so the maximum is 15-20 (`exam` + `exam-retelling`). The retelling's `point` items are what it must cover (who, where, what happened…), one point each; its rubric states this scoring and gives a model sentence per point: 1 point per `point` item - it counts when its content is there and understandable, nothing invented. Language mistakes in the retelling are corrected but cost the point only when they hide the meaning. Never a `long` item: the retelling is spoken (`lesson_check.py` reports an ERROR for any item in `exam-retelling` other than `point` + one `upload`).
 
-**Only ask about what the learner has in front of them or saw in this lesson.** The reading was in sitting 1 - often days ago - so `exam-retelling`'s material always shows the text again (the material hides on Continue); to cover a text from an earlier lesson of the topic ("Léa at the station café"), put that one there instead - never name a story, dialogue or word list and expect the learner to remember it.
+**Only ask about what the learner has in front of them or saw in this lesson.** The reading was in sitting 3 - often days ago - so `exam-retelling`'s material always shows the text again (the material hides on Continue); to cover a text from an earlier lesson of the topic ("Léa at the station café"), put that one there instead - never name a story, dialogue or word list and expect the learner to remember it.
 
 Prefer words the learner got wrong earlier in the lesson and grammar among the learner's recurring mistakes (`tutor.py brief`).
 
 ## Delivery
 
 - With a workbook (workbook.md), write the exam there: the `exam` section with blocks A-D and F, then the `exam-retelling` section; `choice` items with emoji options are the picture questions. Without one, present it in chat in blocks (A+B, then C+D, then F, then the retelling as one voice message), not all 20 at once and not one per message. Multiple-choice and picture items work best with a tappable question tool (e.g. AskUserQuestion, up to 4 questions per call) - put the target word in the question and pictures/emoji as the option labels.
-- No hints or corrections inside a section. In the workbook the page checks `exam` on its own and shows its feedback and drill before `exam-retelling`; inline, give all feedback at the end. Accept answers with only a missing accent, but note it. A wrong article/gender on a noun counts as wrong for gendered languages (it's the point of learning it with the article) - say so once at the start.
+- No hints or corrections inside a section. In the workbook the page checks `exam` on its own and shows its feedback before `exam-retelling`; inline, give all feedback at the end. Accept answers with only a missing accent, but note it. A wrong article/gender on a noun counts as wrong for gendered languages (it's the point of learning it with the article) - say so once at the start.
 
 ## Result
 

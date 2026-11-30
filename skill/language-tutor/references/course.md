@@ -54,7 +54,7 @@ status: draft            # draft | reviewed | validated
                     look-alike constructions side by side (au chocolat / avec du chocolat; c'est / il est)
 ## Practice bank     | # | Type | Prompt | Answer | Accept also |   (8-12 items, every one with an answer)
 ## Lesson parts      optional: when the unit has several separate rules, one part per lesson ("1. être и avoir 2. pronouns, tu / vous")
-## Mistake patterns  the wrong forms learners produce (comma-separated) - for drills and flashcard distractors
+## Mistake patterns  the wrong forms learners produce (comma-separated) - for `mistakes`-section items and flashcard distractors
 ## Quick check       3 numbered items "prompt → answer"
 ## Videos            optional | Video | Channel | Start | Covers | Added |  - YouTube explanations (below)
 ```
@@ -68,9 +68,9 @@ Quality bar: every example and answer must be correct standard language - double
    - **one theme per lesson**: if the unit has a `## Lesson parts` section, teach the next part only; if it doesn't and it holds more than one separate rule, add `## Lesson parts` to the unit first (bump `version`, CHANGELOG row) and teach part 1. Record it with `tutor.py course-set --unit <id> --status current --date <today> --note "part 1/2 …"` (`partly` once some parts are done). Never put a pronunciation unit into the grammar section - it gets its own short section (lesson-steps.md).
    - material = Explanation + Forms + 4-8 Examples, translated into the learner's explanation language; add "your mistakes this unit fixes" from the learner's mistakes (`brief`); for pronunciation units add audio (below).
    - test = 6-10 items from the **Practice bank** (rotate items between sessions; add new ones when reviewing) - mostly as `choice` items (a blank to fill = a `choice` with one `___`), at most 2-3 typed `text` items (lesson-steps.md, "Typed items"); rubric = their answers + "Accept also".
-   - drills / flashcard distractors = **Mistake patterns** + the learner's own mistakes.
+   - `mistakes`-section items / flashcard distractors = **Mistake patterns** + the learner's own mistakes.
    - "known" check = the **Quick check** (3/3 → `course-set --status known`).
-3. The rest of the lesson uses the unit: the reading (sitting 1, before the grammar) already contains its forms, translation and - when it is due - the short text practise it, the exam has 2-3 items on it.
+3. The rest of the lesson uses the unit: the reading (sitting 3, after the grammar) contains its forms, the translation or - when it is due - the short text practises it, the exam has 2-3 items on it.
 4. After the test: `tutor.py course-set <language> --unit <id> --status done --date <date> --score 8/10` (≥ 80%) or `--status review`; next unit `--status current` (after a workbook lesson, `sync` hands you the score as `course_hint`). Each call adds a dated line to the unit's note, so its history stays. Rules that waited for this unit (`tutor.py mistake-list --status later`, `later_unit` = this unit) now count: `mistake-set --rule <rule> --status active --clear-later-unit`.
 
 ## Audio for units

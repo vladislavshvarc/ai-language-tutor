@@ -1,8 +1,8 @@
 # Lesson steps - templates
 
-A lesson is three sittings (SKILL.md §3) - four in the topic's last lesson, with the exam. `lesson.sections` follows this file's order; every section's `part` is its sitting (workbook.md). Each step: short intro line ("Заход 2 · Грамматика"), the content, a clear request for the learner's answer, then stop and wait. After the learner answers: correct, save (inline: `tutor.py section-save`; from the workbook: `sync` - storage.md), then start the next step. Inline, one sitting per chat session.
+A lesson is four sittings (SKILL.md §3) - five in the topic's last lesson, with the exam. `lesson.sections` follows this file's order; every section's `part` is its sitting (workbook.md). Each step: short intro line ("Этап 2 · Грамматика"), the content, a clear request for the learner's answer, then stop and wait. After the learner answers: correct, save (inline: `tutor.py section-save`; from the workbook: `sync` - storage.md), then start the next step. Inline, one sitting per chat session.
 
-**Typed items - only where this file lists them.** Vocabulary and grammar tests: 2-3 `text` items (spelling, accents), the rest `choice`; reading: none; listening: one dictation line; translation: 5 sentences; the short text; the role-play chat. A blank to fill is a `choice` with one `___`, true / false is a `choice` with two options, a picture question a `choice` with emoji options. Give every item its `type` - an item without one counts as `text`. `lesson_check.py` warns above 3 typed items in a vocabulary / grammar / reading / listening test, above 1 dictation line, above 5 translation sentences.
+**Typed items - only where this file lists them.** Vocabulary and grammar tests: 2-3 `text` items (spelling, accents), the rest `choice`; work on mistakes: at most 3 `text` items; reading: none; listening: one dictation line; translation: 5 sentences, only in a lesson without a short text; the short text; the role-play chat. A blank to fill is a `choice` with one `___`, true / false is a `choice` with two options, a picture question a `choice` with emoji options. Give every item its `type` - an item without one counts as `text`. `lesson_check.py` warns above 3 typed items in a vocabulary / grammar / reading / listening / mistakes test, above 1 dictation line, above 5 translation sentences.
 
 ## Every step: this lesson's topic, new scenes
 
@@ -15,15 +15,40 @@ A lesson is three sittings (SKILL.md §3) - four in the topic's last lesson, wit
 
 ---
 
-## Sitting 1 «Понять»
+## Sitting 1 «Повторение»
 
 ### Flashcards - review (`cards-start`)
 
 The words due from earlier lessons, 12-16 cards - flashcards.md.
 
+### Work on mistakes (`mistakes`)
+
+«Работа над ошибками»: a test only (`kind: "lesson"`, no `material`), `short` «Работа над ошибками», `label` «Этап 1 · Работа над ошибками». It is where the learner's recurring mistakes are trained - there is no construction-card deck and no mistake drill after the tests any more.
+
+- **Which rules** (`brief`'s top mistakes and examples, all rules in `tutor.py mistake-list`): every mistake from the previous lesson first (also one seen once; `brief` shows the latest examples with their dates), then `active` rules with the lowest `streak` (`mistake-list --status active`), one `fixed?` rule that is due again - every 4-5 lessons (`mistake-list --status fixed?`), and `later` rules whose unit is now taught (by then switched to `active` - course.md) (storage.md, "Mistakes"). Only grammar already taught: a rule still `later` never.
+- **6-8 items**, mostly `choice`: a sentence with one blank `___` and look-alike options, or true / false (a `choice` with two options). At most **3 `text` items** - «Составь предложение…» / «Переведи…» - that make the learner build the construction themselves (`lesson_check.py` warns above 3 typed items).
+- **Options differ only in the construction.** Every option is spelled correctly, with the right accents and elision; only the article, preposition, word order, verb form or agreement changes - «Je suis ingénieur. / Je suis un ingénieur. / Je suis l'ingénieur.», never «Je suis ingenieur.» (an accent is a spelling trap - the word cards drill that). Exactly one option is correct; no other option is also correct in the target language with that meaning. A `choice` item never contains or describes its own answer (`lesson_check.py` flags it as ERROR).
+- **New sentences with known words**, not the learner's original ones. The section comes before this lesson's vocabulary, so it uses taught words only (`tutor.py word-known`).
+- **Every item has `"rule"`** = the rule exactly as `brief` / `mistake-list` prints it (`mistake-check --rule` refuses any other text and lists the closest rules). Several items may train one rule. The rubric gives the answer key, the accepted variants of the `text` items and their rule - the in-page check sees only the section (workbook.md).
+- **Results.** The page stores a verdict per rule in the sub as `mistake_results` (`{rule: "right"|"wrong"}`; a miss on any item of the rule = `wrong`), and `sync` lists them under `needs_tutor.mistake_results` → `mistake-check` (workbook.md, "Your loop in chat"). Inline, record each rule with `mistake-check` yourself.
+- **No rule to train yet** (a new learner's first lessons): leave the section out. With no words for `cards-start` either, the lesson has no «Повторение» sitting - `parts` starts with «Новая тема».
+
+```json
+{"key": "mistakes", "part": 1, "kind": "lesson", "short": "Работа над ошибками", "label": "Этап 1 · Работа над ошибками", "title": "Работа над ошибками",
+ "test": {"instructions": "one line in the explanation language",
+  "items": [
+   {"id": "m1", "type": "choice", "rule": "Артикль перед профессией после être", "prompt": "Мой брат - инженер. Mon frère est ___ .", "options": ["ingénieur", "un ingénieur", "l'ingénieur"]},
+   {"id": "m2", "type": "text", "rule": "Артикль перед профессией после être", "prompt": "Переведи: Моя сестра - врач."}],
+  "rubric": "m1: ingénieur - профессия после être без артикля (с c'est - с артиклем: C'est un ingénieur). m2: Ma sœur est médecin. Accept also: Ma soeur est médecin. Rule of both: «Артикль перед профессией после être»."}}
+```
+
+---
+
+## Sitting 2 «Новая тема»
+
 ### Vocabulary (10-15 items)
 
-1. Run `tutor.py word-known <language>` (taught words) and exclude them, and `tutor.py word-queue <language>` - words the learner picked in the workbook or that a lesson prepared but never taught. **Words the learner picked are taught here, in a lesson whose topic fits them** (2-4 per lesson, oldest first): they get a row in the table, they appear in the reading / listening texts, and they go into the `cards-new` deck. A queued word is never shown in a review deck before that - the learner doesn't know it and can't answer.
+1. Run `tutor.py word-known <language>` (taught words) and exclude them, and `tutor.py word-queue <language>` - words the learner picked in the workbook or that a lesson prepared but never taught. **Words the learner picked are taught here, in a lesson whose topic fits them** (2-4 per lesson, oldest first): they get a row in the table, they appear in the reading / listening texts, and they go into the `cards-end` deck. A queued word is never shown in a review deck before that - the learner doesn't know it and can't answer.
 2. Pick 10-15 items central to the topic: mostly concrete nouns and key verbs at A0-A2; more phrases/collocations from B1. Include items the reading will use, and the fitting queued words.
 3. Show a table:
 
@@ -44,53 +69,33 @@ The words due from earlier lessons, 12-16 cards - flashcards.md.
 
 Its own short section ("Звуки", 5 minutes, 4-6 listening / `choice` items), never inside grammar - or the unit waits for another lesson.
 
-### Reading
-
-- Length from cefr.md for the level. **Built on the lesson's words** (bold them) plus known vocabulary, and it **naturally contains the forms of the grammar theme** - the learner meets them here first; sitting 2 explains them. Don't explain the grammar in the reading.
-- Give a title. A0-A1: short sentences, present tense, high-frequency words; you may add a glossary for 1-2 unavoidable unknown words.
-- From B1, you may base it on real material (adapt and cite the source).
-- Then a short comprehension test (4-6 items: details, true / false, a picture choice, one "why" - all `choice`) with the text hidden - in the workbook the Continue button hides it; inline, ask the learner to scroll away/not look. If this lesson has the exam sitting, mention that the exam will ask for a spoken 3-5 sentence retelling of this text.
-- The text stays in the lesson JSON (`tutor.py lesson-save`).
-
-### Speaking
-
-- A situation that needs 30-90 seconds of speech (longer at higher levels), e.g. "You woke up late and missed the train. Call your manager: explain, say you're taking a taxi, give your new arrival time." Give 3-4 task points and 3-4 useful phrases from the lesson.
-- In the workbook: the task points are `point` items and the learner answers them all in ONE voice message - never ask them to type their answers first (workbook.md, `speaking`). Inline: ask for a voice message. When audio arrives: transcribe with `stt.py` (media.md). Show the transcript, then:
-  - grammar/vocabulary corrections (correction format),
-  - pronunciation: only what the audio evidence supports - words the recognizer misheard or was unsure about are likely trouble spots; name the typical issue for that sound in this language (see the language notes) and give a tip. Don't invent precise judgements you can't hear.
-  - fluency/content: covered the task points? natural connectors?
-- If audio can't be processed: say so, ask the learner to use their device's dictation or type exactly what they said, correct that, and state clearly that pronunciation feedback isn't possible this way.
-
----
-
-## Sitting 2 «Потренировать»
-
-### Flashcards - new words (`cards-new`)
-
-The words of sitting 1's vocabulary, one card per word (10-15 cards) - flashcards.md.
-
 ### Grammar - from the grammar course
 
 The lesson's grammar is the next unit of the grammar course (course.md says how to choose the unit and build the section from its file in `<language>/course/units/`; pronunciation units come before everything else).
 
-**One theme per lesson.** The grammar section teaches exactly one theme the learner can name in a few words ("être и avoir", "род и артикли"). Never bundle a pronunciation unit, a second unit, or side rules into it - the learner found a section mixing nasal vowels, tu/vous, s'appeler and professions impossible to remember. If a unit holds several separate rules (G2: être/avoir + pronouns/tu-vous), split it into lesson parts (the unit's `## Lesson parts`) and teach one part per lesson. Phrases the topic needs but that belong to later grammar (je m'appelle, je suis ingénieur) are taught in the vocabulary step as phrases to learn whole, without rules. A current pronunciation unit gets its own short section in sitting 1 ("Sounds" above).
+**One theme per lesson.** The grammar section teaches exactly one theme the learner can name in a few words ("être и avoir", "род и артикли"). Never bundle a pronunciation unit, a second unit, or side rules into it - the learner found a section mixing nasal vowels, tu/vous, s'appeler and professions impossible to remember. If a unit holds several separate rules (G2: être/avoir + pronouns/tu-vous), split it into lesson parts (the unit's `## Lesson parts`) and teach one part per lesson. Phrases the topic needs but that belong to later grammar (je m'appelle, je suis ingénieur) are taught in the vocabulary step as phrases to learn whole, without rules. A current pronunciation unit gets its own short section just before the grammar ("Sounds" above).
 
 For the theme:
-- **From the text**: start from the forms the learner met in sitting 1's reading ("**From the text:** …").
 - **Video**: the unit's YouTube explanation(s) from its `## Videos` section, found once per unit (course.md, "Videos for units").
 - **Rule** in one or two plain sentences in the explanation language, compared with the learner's language where useful.
 - **Look-alikes**: when the rule has a construction that looks similar but means something else, show both side by side with an example each (*un pain au chocolat* - flavour; *un café avec du lait* - something added; *à la pomme / aux pommes*). The learner asked for this.
 - **Wrong examples (✗)**: each one is followed by **its own corrected version** - the same sentence with only the error fixed - and a few words on what was wrong (✗ *Est-ce que la piscine est ouvre ?* → ✓ *Est-ce que la piscine ouvre ?* - *est* и *ouvre* - два глагола). Never a different correct sentence next to it: the learner then can't see what changed (2026-11-02).
-- **Pattern** / small table, 4-8 examples - built from the lesson's words wherever they fit (*du pain, de la confiture* right after learning *le pain, la confiture*) - and the common trap. One audio clip per example (media.md), never a list of examples in one clip.
-- A 6-10 item test with the material hidden - mostly `choice`, 2-3 `text` items - then the mistake drill.
+- **Pattern** / small table, 4-8 examples - built from the lesson's words, just learned in `vocab`, wherever they fit (*du pain, de la confiture* right after learning *le pain, la confiture*) - and the common trap. One audio clip per example (media.md), never a list of examples in one clip.
+- A 6-10 item test with the material hidden - mostly `choice`, 2-3 `text` items.
 
-Then make the rest of the lesson use it: translation and the short text practise it, and the exam has 2-3 items on it.
+Then make the rest of the lesson use it: the reading (sitting 3) contains its forms, the translation or the short text practises it, and the exam has 2-3 items on it.
 
-### Translation (5 sentences)
+---
 
-- 5 sentences in the explanation language → target language, typed. Use the new words and today's grammar; slip in 1-2 items that target a recurring mistake from `brief` - written with this topic's words and situations.
-- Number them; learner answers all at once.
-- Check each: ✓ if correct (accept any correct variant - there is rarely one right translation), otherwise the correction format with a one-line explanation per change. End with a score (e.g. 4/5) and the 1-2 patterns to watch.
+## Sitting 3 «Практика»
+
+### Reading
+
+- Length from cefr.md for the level. **Built on the lesson's words** (bold them) plus known vocabulary, and it **naturally contains the forms of the grammar theme** the learner has just learned in sitting 2 - practice, not first contact. Don't explain the grammar again in the reading.
+- Give a title. A0-A1: short sentences, present tense, high-frequency words; you may add a glossary for 1-2 unavoidable unknown words.
+- From B1, you may base it on real material (adapt and cite the source).
+- Then a short comprehension test (4-6 items: details, true / false, a picture choice, one "why" - all `choice`) with the text hidden - in the workbook the Continue button hides it; inline, ask the learner to scroll away/not look. If this lesson has the exam sitting, mention that the exam will ask for a spoken 3-5 sentence retelling of this text.
+- The text stays in the lesson JSON (`tutor.py lesson-save`).
 
 ### Listening (IELTS-style)
 
@@ -104,21 +109,19 @@ Then make the rest of the lesson use it: translation and the short text practise
 - The learner may listen twice. After their answers: score, then reveal the transcript with the answer locations bolded, and explain what caused each miss.
 - Fallback when no audio can be made: say so plainly, show the dialogue once, ask them to read it once and reply "done", then ask the questions without the text visible (in a chat they could scroll up - ask them not to). After saving the step, record that listening was done as text: `tutor.py section-fix <language> --id <id> --key listening --note "аудирование - текстом"`.
 
----
+### Short text or translation - exactly one
 
-## Sitting 3 «Сказать»
+The last section of sitting 3 is **either** the short text (`writing`) **or** the translation (`translation`), never both: `writing` when `brief` prints `→ include a short text in the next lesson`, or when the lesson closes the topic (it has the exam sitting); otherwise `translation` (SKILL.md §3, "The short text").
 
-### Flashcards - short deck (`cards-end`)
+### Translation (5 sentences)
 
-At most 6 cards: construction cards on the learner's mistakes, plus the cards missed in `cards-new` - flashcards.md.
-
-### Role-play
-
-The typed conversation with a stranger - SKILL.md §5, workbook.md "The role-play".
+- Only in a lesson without a short text (above). 5 sentences in the explanation language → target language, typed. Use the new words and today's grammar; slip in 1-2 items that target a recurring mistake from `brief` - written with this topic's words and situations.
+- Number them; learner answers all at once.
+- Check each: ✓ if correct (accept any correct variant - there is rarely one right translation), otherwise the correction format with a one-line explanation per change. End with a score (e.g. 4/5) and the 1-2 patterns to watch.
 
 ### Short text (`writing`) - only by the rule
 
-- **When:** `brief` prints `→ include a short text in the next lesson` (the last short text was 2 or more lessons ago, or there was none yet), or the lesson closes the topic. Otherwise there is no `writing` section. The key is exactly `writing` - `brief` counts that key.
+- **When:** `brief` prints `→ include a short text in the next lesson` (the last short text was 2 or more lessons ago, or there was none yet), or the lesson closes the topic. Otherwise there is no `writing` section - the sitting ends with the translation. The key is exactly `writing` - `brief` counts that key.
 - **What:** A1: 2-5 sentences, ~40 words; at higher levels the length follows cefr.md ("Short text length"). A real genre **on this lesson's topic** with a concrete goal: a chat message, a postcard, a form, a note to a neighbour, a profile on a language-exchange site… **Vary the genre** and don't repeat the speaking task of the same lesson: look at the short texts in the last lessons (the exported lesson JSONs) and pick another; give 2-4 content points in a fresh order with new angles (why you learn the language, one thing you have, a question back). Example (car, A1): "Your car broke down this morning. Write to a colleague: say what happened and when you'll arrive." At A0 give a model sentence or sentence starters.
 - Feedback:
   1. Full corrected version (keep the learner's ideas, facts and style; fix, don't rewrite - never change what they said they like, do or have; missing task points may be added as short extra sentences in **bold**, the rest stays theirs).
@@ -128,6 +131,27 @@ The typed conversation with a stranger - SKILL.md §5, workbook.md "The role-pla
 
 ---
 
-## Sitting 4 «Экзамен» (only the topic's last lesson)
+## Sitting 4 «Разговор»
+
+### Speaking
+
+- A situation that needs 30-90 seconds of speech (longer at higher levels), e.g. "You woke up late and missed the train. Call your manager: explain, say you're taking a taxi, give your new arrival time." Give 3-4 task points and 3-4 useful phrases from the lesson.
+- In the workbook: the task points are `point` items and the learner answers them all in ONE voice message - never ask them to type their answers first (workbook.md, `speaking`). Inline: ask for a voice message. When audio arrives: transcribe with `stt.py` (media.md). Show the transcript, then:
+  - grammar/vocabulary corrections (correction format),
+  - pronunciation: only what the audio evidence supports - words the recognizer misheard or was unsure about are likely trouble spots; name the typical issue for that sound in this language (see the language notes) and give a tip. Don't invent precise judgements you can't hear.
+  - fluency/content: covered the task points? natural connectors?
+- If audio can't be processed: say so, ask the learner to use their device's dictation or type exactly what they said, correct that, and state clearly that pronunciation feedback isn't possible this way.
+
+### Role-play
+
+The typed conversation with a stranger - SKILL.md §5, workbook.md "The role-play".
+
+### Flashcards - new words (`cards-end`)
+
+The words of this lesson's vocabulary, one card per word (10-15 cards) - the lesson's last section, after the role-play - flashcards.md.
+
+---
+
+## Sitting 5 «Экзамен» (only the topic's last lesson)
 
 exam.md.

@@ -1364,6 +1364,11 @@ def sync_run(conn, args):
                                      (args.language, text, today_.isoformat()))
                 if status == "done" and key == "vocab":
                     needs["teach_words"].append({"lesson": lesson_id, "section": "vocab"})
+                # the «Работа над ошибками» test: items aimed at a rule carry their verdicts, like construction cards
+                mistakes = doc.get("mistake_results")
+                if kind != "flashcards" and status == "done" and isinstance(mistakes, dict):
+                    needs["mistake_results"].extend({"lesson": lesson_id, "rule": rule, "result": result}
+                                                    for rule, result in mistakes.items())
                 if kind == "flashcards" and status == "done":
                     if not conn.execute("SELECT graded FROM sections WHERE lesson_id = ? AND key = ?",
                                         (lesson_id, key)).fetchone()["graded"]:

@@ -269,6 +269,12 @@ textarea.fin{text-align:left;min-height:4.5em}
 .gbtn{font:inherit;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:.85rem;border:2px solid var(--deck-line);background:transparent;color:var(--deck-line);border-radius:999px;padding:10px 22px;cursor:pointer}
 .gbtn.wrong:hover{border-color:var(--pen);color:var(--pen)}.gbtn.nearly:hover{border-color:var(--warn);color:var(--warn)}.gbtn.right:hover{border-color:var(--ok);color:var(--ok)}
 .videos{display:grid;gap:8px;margin:4px 0 14px}
+.blk{border-top:1px solid var(--rule)}
+.blk>summary{cursor:pointer;font-weight:800;font-size:1.2rem;padding:16px 0 8px}
+.blk[open]{padding-bottom:14px}
+.blk>:not(summary){margin-left:16px}
+.blk>:not(summary)+*{margin-top:10px}
+.blk>.btn{margin-top:14px}
 .video{display:flex;gap:12px;align-items:center;padding:10px 14px;border:1px solid var(--rule-strong);border-radius:18px;text-decoration:none;color:inherit;background:var(--sheet)}
 .video:hover{border-color:var(--accent)}
 .video b{display:block}
@@ -440,7 +446,12 @@ textarea.fin{text-align:left;min-height:4.5em}
     "Saving…":"Сохраняю…","Uploading your recording…":"Загружаю запись…",
     "this page can't store recordings right now (file storage isn't available here)":"страница сейчас не может хранить записи (хранилище файлов недоступно)",
     "the format of «{name}» can't be stored (use .m4a, .mp4 or .webm)":"формат «{name}» нельзя сохранить (нужен .m4a, .mp4 или .webm)",
-    "the recording is over 20 MB":"запись больше 20 МБ","the workbook could not accept this audio file":"тетрадь не смогла принять этот аудиофайл","Claude is taking too long to answer. Try again.":"Claude слишком долго не отвечает. Попробуй ещё раз.","Transcript of your recording - fix only words that were misheard":"Расшифровка записи - исправь только то, что распознано неверно","Answer every point in one voice message, then press Check.":"Ответь на все пункты одним голосовым сообщением, потом нажми «Проверить».","Record your answer first.":"Сначала запиши голосовое.","Recording saved. Write «check my speaking» in chat - Claude will transcribe it and check it point by point.":"Запись сохранена. Напиши в чате «проверь говорение» - Claude расшифрует запись и проверит её по пунктам.","Automatic transcription isn't available here - Claude will transcribe the recording when you write «check my speaking» in chat.":"Автоматическая расшифровка здесь недоступна - Claude расшифрует запись, когда ты напишешь в чате «проверь говорение».","You said:":"Ты сказал:","the upload failed ({why})":"загрузка не удалась ({why})",
+    "the recording is over 20 MB":"запись больше 20 МБ",
+    "Automatic transcription isn't available here - press Check and the recording goes to Claude to transcribe.":"Автоматическая расшифровка здесь недоступна - нажми «Проверить», и запись уйдёт Claude на расшифровку.",
+    "Sent to Claude - the check will appear here once your recording is transcribed.":"Отправлено Claude - проверка появится здесь, когда запись расшифруют.",
+    "Send to Claude":"Отправить Claude","Sending…":"Отправляю…",
+    "Couldn't send to Claude - write «check my speaking» in chat.":"Не получилось отправить Claude - напиши в чате «проверь говорение».",
+    "Check my speaking: {id} · {label}":"Проверь говорение: {id} · {label}","the workbook could not accept this audio file":"тетрадь не смогла принять этот аудиофайл","Claude is taking too long to answer. Try again.":"Claude слишком долго не отвечает. Попробуй ещё раз.","Transcript of your recording - fix only words that were misheard":"Расшифровка записи - исправь только то, что распознано неверно","Answer every point in one voice message, then press Check.":"Ответь на все пункты одним голосовым сообщением, потом нажми «Проверить».","Record your answer first.":"Сначала запиши голосовое.","Recording saved. Write «check my speaking» in chat - Claude will transcribe it and check it point by point.":"Запись сохранена. Напиши в чате «проверь говорение» - Claude расшифрует запись и проверит её по пунктам.","Automatic transcription isn't available here - Claude will transcribe the recording when you write «check my speaking» in chat.":"Автоматическая расшифровка здесь недоступна - Claude расшифрует запись, когда ты напишешь в чате «проверь говорение».","You said:":"Ты сказал:","the upload failed ({why})":"загрузка не удалась ({why})",
     "Claude is checking… usually under a minute.":"Claude проверяет… обычно меньше минуты.",
     "Quick practice on what went wrong - pick the correct form.":"Быстрая тренировка на ошибках - выбери правильный вариант.",
     "Check the drill":"Проверить","Next section →":"Следующий раздел →","Finish the lesson →":"Завершить урок →","Drill: {score}":"Тренировка: {score}",
@@ -487,11 +498,11 @@ textarea.fin{text-align:left;min-height:4.5em}
     "No learned words yet - a word lands here when it reaches the fifth review box.":"Выученных слов пока нет - слово попадает сюда, когда доходит до пятой коробки повторения.",
     "Open this page in Claude to use it":"Открой эту страницу в Claude, чтобы пользоваться ею",
     "Sign in to Claude to see your lessons":"Войди в Claude, чтобы увидеть свои уроки",
-    "Switch theme":"Сменить тему","Sitting {n} · {title}":"Заход {n} · {title}","Sitting {n} of {m} · {title}":"Заход {n} из {m} · {title}",
-    "✓ Sitting {n} of {m} done - «{title}»":"✓ Заход {n} из {m} пройден — «{title}»","Next: «{title}»":"Следующий: «{title}»","~{n} min":"~{n} мин",
+    "Switch theme":"Сменить тему","Sitting {n} · {title}":"Этап {n} · {title}","Sitting {n} of {m} · {title}":"Этап {n} из {m} · {title}",
+    "✓ Sitting {n} of {m} done - «{title}»":"✓ Этап {n} из {m} пройден — «{title}»","Next: «{title}»":"Следующий: «{title}»","~{n} min":"~{n} мин",
     "Continue now":"Продолжить сейчас","That's all for today":"На сегодня всё",
     "Recall and reveal":"Вспомнить и открыть","Type the answer":"Ввести ответ",
-    "Nothing to repeat":"Повторять нечего"};
+    "Nothing to repeat":"Повторять нечего","Videos":"Видео","Next →":"Дальше →"};
   const UI_KEYS=Object.keys(UI_RU);
   const NATIVE_CODES={"русский":"ru","english":"en","français":"fr","francais":"fr","deutsch":"de","español":"es","espanol":"es","italiano":"it","português":"pt","українська":"uk","polski":"pl","nederlands":"nl","türkçe":"tr","日本語":"ja","中文":"zh","한국어":"ko"};
   function langCode(x){x=String(x||"").trim().toLowerCase();if(!x)return"";if(/^[a-z]{2,3}([-_][a-z]+)?$/.test(x)&&!LANG_CODES_BY_NAME[x])return x.slice(0,2);
@@ -558,7 +569,7 @@ textarea.fin{text-align:left;min-height:4.5em}
     if(c==="cancelled")return"";
     return ui("The check didn't finish. Try again.")}
 
-  let db=null,sample=null,assets=null;
+  let db=null,sample=null,assets=null,dict=null,comments=null;
   // Every call to Claude goes through askClaude(): a time limit (and the caller's AbortController) so a request
   // that never answers can't leave the page "busy" with dead buttons.
   function askClaude(input,opts,ms){opts=Object.assign({},opts||{});const own=new AbortController(),outer=opts.signal;
@@ -606,7 +617,7 @@ textarea.fin{text-align:left;min-height:4.5em}
     if(ex.body||ex.audio_url)sec.material={instructions:"",body:ex.body||"",audio_url:ex.audio_url||""};
     if(!(ex.items||[]).length){sec.material=sec.material||{body:ex.body||""};sec.test.items=[]}
     return{id:ex.id||"x",legacy:true,target_lang:ex.target_lang||"",sections:[sec]}}
-  const draftKey=s=>"lt.d."+lang+"."+lesson.id+"."+s.key;
+  const draftKey=s=>"lt.d."+lang+"."+lesson.id+(lesson.reset_at?"."+lesson.reset_at:"")+"."+s.key;
   async function saveState(){if(!db||!lesson)return;await saved(db.doc("state/"+lang).set({lesson_id:lesson.id,index:st.index,phase:st.phase,updated:now()}))}
   async function saveSub(s,patch){const p=subPath(s);const base=subs[s.key]||{language:lang,lesson_id:lesson.id,section:s.key,label:s.label||"",title:s.title||"",kind:s.kind||"lesson"};
     const doc=Object.assign({},base,patch,{updated:now(),synced:false});subs[s.key]=doc;await db.doc(p).set(doc);return doc}
@@ -650,7 +661,7 @@ textarea.fin{text-align:left;min-height:4.5em}
         $("brk-go").onclick=()=>go(st.index);return}
       else st.phase=firstPhase(s)}
     const head=document.createElement("div");
-    const phaseName=ui(s.kind==="flashcards"?"Flashcards":{material:s.kind==="roleplay"?"Scenario":"Read / listen",test:"Test",drill:"Mistake drill",chat:"Conversation",review:"Review"}[st.phase]||"");
+    const phaseName=ui(s.kind==="flashcards"?"Flashcards":{material:s.kind==="roleplay"?"Scenario":"Read / listen",test:"Test",drill:"Review",chat:"Conversation",review:"Review"}[st.phase]||"");
     head.innerHTML='<div class="eyebrow">'+esc(s.label||"")+(phaseName?'<span class="phase">'+esc(phaseName)+"</span>":"")+'</div><h1>'+esc(s.title||"")+"</h1>";
     sec.append(head);
     if(s.kind==="flashcards")return renderCards(sec,s);
@@ -699,6 +710,15 @@ textarea.fin{text-align:left;min-height:4.5em}
         '<span class="vmeta">YouTube'+(x.channel?" · "+esc(x.channel):"")+(st?" · "+esc(ui("from {time}",{time:st})):"")+(x.duration?" · "+esc(x.duration):"")+"</span>"+(x.note?'<span class="vmeta">'+inline(x.note)+"</span>":"")+"</span></a>"}).join("")+"</div>"}
   function renderMaterial(sec,s){
     const d=document.createElement("div");d.innerHTML=materialHTML(s.material||{},s.key);sec.append(d);initPlayers(d);
+    /*** A LONG MATERIAL (VIDEOS + SEVERAL ### PARTS) IS READ ONE FOLDING BLOCK AT A TIME: THE FIRST OPEN, «NEXT» CLOSES IT AND OPENS THE FOLLOWING ONE ***/
+    const body=d.querySelector(".body"),vids=body&&body.querySelector(":scope>.videos"),heads=body?[...body.querySelectorAll(":scope>h3")]:[];
+    if(heads.length+(vids?1:0)>=2){const blocks=[];
+      if(vids){const det=document.createElement("details");det.className="blk";det.innerHTML="<summary>"+esc(ui("Videos"))+"</summary>";vids.before(det);det.append(vids);blocks.push(det)}
+      heads.forEach(h=>{const det=document.createElement("details");det.className="blk";const sm=document.createElement("summary");sm.innerHTML=h.innerHTML;det.append(sm);h.before(det);
+        let n=h.nextElementSibling;while(n&&n.tagName!=="H3"){const x=n.nextElementSibling;det.append(n);n=x}h.remove();blocks.push(det)});
+      blocks.forEach((det,k)=>{det.open=k===0;const nx=blocks[k+1];if(!nx)return;
+        const b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent=ui("Next →");
+        b.onclick=()=>{det.open=false;nx.open=true;nx.scrollIntoView({behavior:"smooth",block:"start"})};det.append(b)})}
     const a=document.createElement("div");a.className="actions";
     const b=document.createElement("button");b.className="btn";b.type="button";
     b.textContent=ui(s.kind==="roleplay"?"Start the conversation →":(s.test&&s.test.items&&s.test.items.length?"Continue to the test →":"Continue →"));
@@ -752,7 +772,13 @@ textarea.fin{text-align:left;min-height:4.5em}
     }
     form.append(a);sec.append(form);
     if(checked){renderSummary(sec,s,fb);renderDrill(sec,s,fb)}
-    else if(sub.status==="awaiting_transcript")status.textContent=ui("Recording saved. Write «check my speaking» in chat - Claude will transcribe it and check it point by point.");
+    else if(sub.status==="awaiting_transcript"&&sub.sent_to_claude)status.textContent=ui("Sent to Claude - the check will appear here once your recording is transcribed.");
+    else if(sub.status==="awaiting_transcript"){status.textContent=ui("Recording saved. Write «check my speaking» in chat - Claude will transcribe it and check it point by point.");
+      if(comments)comments.canSendToClaude().then(v=>{if(v!=="available"||!status.isConnected)return;
+        const b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent=ui("Send to Claude");
+        b.onclick=async()=>{b.disabled=true;status.textContent=ui("Sending…");
+          if(await sendForTranscript(s))render();else{b.disabled=false;status.textContent=ui("Couldn't send to Claude - write «check my speaking» in chat.")}};
+        a.prepend(b)},()=>{})}
     else if(sub.status==="saved"&&!sample){status.textContent=ui("Saved. Say \"check\" in chat to get feedback.");const nx=document.createElement("button");nx.className="btn ghost";nx.type="button";nx.textContent=ui("Skip to the next section →");nx.onclick=()=>finishSection(s,{status:"done"});a.prepend(nx)}
   }
   // ---------------- voice recording (via the device's recorder / a file) ----------------
@@ -806,6 +832,12 @@ textarea.fin{text-align:left;min-height:4.5em}
       r.onend=()=>{done+=sess;sess="";if(!stopped)go();else onUpdate(done.replace(/\s+/g," ").trim(),"end")};
       try{r.start()}catch(e){stopped=true;onUpdate(null,"start")}live.r=r};
     live={stop(){stopped=true;try{live.r&&live.r.stop()}catch(e){}}};go();return true}
+  /*** NO TRANSCRIPT IN THE PAGE: THE COMMENT GOES TO THE CLAUDE SESSION WATCHING THIS WORKBOOK, WHICH TRANSCRIBES THE RECORDING WITH STT.PY AND WRITES THE CHECK INTO THE SUB ***/
+  async function sendForTranscript(s){
+    if(!comments||await comments.canSendToClaude().catch(()=>"off")!=="available")return false;
+    try{const anchor=await comments.anchorFor($("sec"));
+      await comments.sendToClaude({anchor,text:ui("Check my speaking: {id} · {label}",{id:lesson.id,label:s.label||s.key})+"\n"+subPath(s)});
+      await saveSub(s,{sent_to_claude:now()});return true}catch(e){return false}}
   function voiceBox(s,it){
     const box=document.createElement("div");box.className="voice";
     const prev=pendingAudio[s.key];
@@ -832,10 +864,20 @@ textarea.fin{text-align:left;min-height:4.5em}
       if(recording&&recording.key===s.key){stopRecording();return}
       if(recording)stopRecording();
       if(!canRecord()){fallback(ui(micPolicyAllowed()===false?"This page isn't allowed to use the microphone here.":"This browser can't record inside the page."));return}
+      /*** CLAUDE'S DICTATION (DESKTOP APP, CHROMIUM) IS PREFERRED OVER WEB SPEECH; ITS START() MUST RUN IN THE CLICK ITSELF, BEFORE ANYTHING IS AWAITED ***/
+      if(trA){pendingTranscript[s.key]="";trA.value="";delete note.dataset.nolive;
+        if(dict){let done="";const mine={};
+          const offs=[dict.onPartial(e=>{if(e.text)onLive((done+" "+e.text).replace(/\s+/g," ").trim(),"")}),
+            dict.onFinal(e=>{done+=e.text;onLive(done.replace(/\s+/g," ").trim(),"")}),
+            dict.onState(e=>{if(e.state==="idle"&&e.reason&&e.reason!=="stopped"&&e.reason!=="viewer_stopped")onLive(null,e.reason)})];
+          mine.stop=()=>{dict.stop().catch(()=>{}).then(()=>offs.forEach(f=>f()))};live=mine;
+          /*** A REFUSED START FALLS BACK TO WEB SPEECH ONLY WHILE THIS RECORDING STILL RUNS; "STOPPED" MEANS THE LEARNER OR A FAILED MICROPHONE ENDED IT ***/
+          dict.start({language:langCode(lesson.target_lang||lang)}).catch(e=>{offs.forEach(f=>f());if(live!==mine)return;live=null;
+            if(e&&e.code!=="stopped"&&recording&&recording.key===s.key&&!startLive(onLive))onLive(null,e.code)})}}
       recBtn.disabled=true;note.textContent=ui("Allow the microphone if your browser asks…");
-      try{await startRecording(s.key,onDone,onTick);if(trA){pendingTranscript[s.key]="";trA.value="";delete note.dataset.nolive;if(!startLive(onLive))note.dataset.nolive="1"}
+      try{await startRecording(s.key,onDone,onTick);if(trA&&!live&&!startLive(onLive))note.dataset.nolive="1";
         recBtn.disabled=false;setRecUI(true);note.textContent=ui("Recording… speak, then press Stop. Nothing is uploaded until you check your answers.")}
-      catch(e){recBtn.disabled=false;recording=null;const n=e&&e.name;
+      catch(e){if(live){live.stop();live=null}recBtn.disabled=false;recording=null;const n=e&&e.name;
         fallback(ui(n==="NotAllowedError"||n==="SecurityError"?"The microphone was blocked (by you, the browser or the page's frame).":n==="NotFoundError"?"No microphone was found.":"Recording couldn't start."))}};
     const recordingHere=recording&&recording.key===s.key;
     if(recordingHere){setRecUI(true);recording.onDone=onDone;recording.onTick=onTick;note.textContent=ui("Recording… press Stop when you're done.")}
@@ -843,14 +885,14 @@ textarea.fin{text-align:left;min-height:4.5em}
       pendingAudio[s.key]=file;prevEl.textContent="";
       try{const a=document.createElement("audio");a.controls=true;a.src=URL.createObjectURL(file);prevEl.append(a)}catch(e){}
       const ok=audioType(file);
-      if(trA&&!pendingTranscript[s.key]){note.textContent=file.name+" · "+Math.round(file.size/1024)+" KB - "+ui("Automatic transcription isn't available here - Claude will transcribe the recording when you write «check my speaking» in chat.");return}
+      if(trA&&!pendingTranscript[s.key]){note.textContent=file.name+" · "+Math.round(file.size/1024)+" KB - "+ui(comments?"Automatic transcription isn't available here - press Check and the recording goes to Claude to transcribe.":"Automatic transcription isn't available here - Claude will transcribe the recording when you write «check my speaking» in chat.");return}
       note.textContent=file.name+" · "+Math.round(file.size/1024)+" KB - "+ui(!assets?"to get pronunciation feedback, send this recording to your tutor in chat.":ok?"it will be attached when you check your answers.":"this format can't be stored in the workbook (use .m4a, .mp4 or .webm) - send it to your tutor in chat instead.")};
     for(const id of ["vr-","vf-"]){const inp=box.querySelector("#"+CSS.escape(id+it.id));inp.onchange=()=>{if(inp.files&&inp.files[0])show(inp.files[0])}}
     const drop=box.querySelector(".drop");
     drop.ondragover=e=>{e.preventDefault();drop.classList.add("over")};drop.ondragleave=()=>drop.classList.remove("over");
     drop.ondrop=e=>{e.preventDefault();drop.classList.remove("over");const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)show(f)};
     if(prev){show(prev);if(!recordingHere)recBtn.textContent=ui("🎙 Record again")}
-    else if(!recordingHere)note.textContent=voiceFirst(s)&&subs[s.key]&&subs[s.key].status==="awaiting_transcript"?ui("Recording saved. Write «check my speaking» in chat - Claude will transcribe it and check it point by point."):voiceFirst(s)?ui("Answer every point in one voice message, then press Check."):ui("Optional. Press Record, speak, press Stop - you can listen back before checking. If the microphone is blocked here, choose or drop a file recorded elsewhere. Your tutor gives pronunciation feedback from it.");
+    else if(!recordingHere)note.textContent=voiceFirst(s)&&subs[s.key]&&subs[s.key].status==="awaiting_transcript"?subs[s.key].sent_to_claude?ui("Sent to Claude - the check will appear here once your recording is transcribed."):ui("Recording saved. Write «check my speaking» in chat - Claude will transcribe it and check it point by point."):voiceFirst(s)?ui("Answer every point in one voice message, then press Check."):ui("Optional. Press Record, speak, press Stop - you can listen back before checking. If the microphone is blocked here, choose or drop a file recorded elsewhere. Your tutor gives pronunciation feedback from it.");
     return box}
   // A note "«context with the **wrong part**» -> fix: rule" shows the learner's words (mistake in red bold),
   // the fix in green bold and the rule in normal text; other notes are shown as written.
@@ -917,22 +959,14 @@ textarea.fin{text-align:left;min-height:4.5em}
       sawTranscript(s.key)?"Note: the learner opened the transcript of the recording (after listening twice) before answering.":"",
       (t.items||[]).some(it=>it.type==="upload")?"Voice recording attached: "+((subs[s.key]&&subs[s.key].audio)?"yes (pronunciation is reviewed later by the tutor, don't comment on it)":"no"):"",
       (t.items||[]).some(it=>it.type==="long")?"A \"long\" item (writing, retelling) also gets \"percent\": the quality of the text, unless the rubric says how to score it = the share of its sentences without a real error, each missing task point counted as one more wrong sentence. «"+ui("Not studied yet:")+"» slips, punctuation and \"more natural:\" notes don't lower it. A good text with one or two slips scores high, never zero. When the rubric gives a pass rule («all points and no more than 2 real errors»), count the real errors and set \"ok\" by that rule.":"",
-      "Then write a short MISTAKE DRILL: 3-5 multiple-choice questions that make the learner practise the exact errors from THIS test first (e.g. spelling: \"musèe\" vs \"musée\"; article: \"le pharmacie\" vs \"la pharmacie\"; form: \"je dois\" vs \"je doit\"), then the recurring mistakes above. Each has 2-4 short options, exactly one correct; vary the position of the correct option. If the test was perfect, make 2-3 questions on the recurring mistakes. Each question = a short instruction in the explanation language + ONE target-language sentence with ONE blank ___; every option must fit that same blank, and the correct option put into the blank must give a correct, natural sentence (not «___ étudiante» with verb options). No second blank, no half-translated hints. The question must never contain or describe the correct option - no «un ___ (gâteau, с крышечкой над a)», no naming which accent or letter is right; give the meaning in the explanation language instead («un ___ (торт)»).",
-      'Output exactly one JSON object and nothing else (no prose, no code fence): {"items": [{"id": string, "ok": boolean, "corrected": string, "notes": [string], "note": string'+(vf?', "said": string':'')+', "percent": 0-100 (only for type "long")}] (one entry for EVERY item; the page counts the score from "ok", and a "long" item from "percent"), "summary": "2-3 sentences: what went well, the main thing to work on - no score or count in it", "mistakes": ["short rule name per real error"], "drill": [{"q": string, "options": [string], "answer": index of the correct option, "why": "one-line rule"}]}'
+      'Output exactly one JSON object and nothing else (no prose, no code fence): {"items": [{"id": string, "ok": boolean, "corrected": string, "notes": [string], "note": string'+(vf?', "said": string':'')+', "percent": 0-100 (only for type "long")}] (one entry for EVERY item; the page counts the score from "ok", and a "long" item from "percent"), "summary": "2-3 sentences: what went well, the main thing to work on - no score or count in it", "mistakes": ["short rule name per real error"]}'
     ].filter(Boolean).join("\n\n")}
-  // A drill question must not give its answer away ("un ___ (gâteau, с крышечкой над a)"): drop the hint in
-  // brackets that contains the correct option, or the whole question if the answer is still in it.
-  function unleak(x){const low=t=>String(t).toLowerCase(),ok=low(x.options[x.answer]).trim();
-    if(ok.length<3)return x;const has=t=>low(t).includes(ok),others=x.options.filter((o,i)=>i!==x.answer&&low(o).trim().length>=2);
-    if(!has(x.q)||others.some(o=>low(x.q).includes(low(o).trim())))return x;
-    const q=x.q.replace(/\s*[(«"][^)»"]*[)»"]/g,m=>has(m)?"":m).trim();return has(q)?null:Object.assign({},x,{q})}
   function cleanFeedback(res,n){
-    const drill=(Array.isArray(res.drill)?res.drill:[]).map(x=>({q:String(x.q||""),options:(Array.isArray(x.options)?x.options:[]).map(String).slice(0,4),answer:Number(x.answer),why:String(x.why||"")})).filter(x=>x.q&&x.options.length>=2&&x.answer>=0&&x.answer<x.options.length).filter(x=>(x.q.match(/_{2,}/g)||[]).length<=1).map(unleak).filter(Boolean).slice(0,6);
     const its=(Array.isArray(res.items)?res.items:[]).map(x=>({id:String(x.id),ok:!!x.ok,corrected:String(x.corrected||""),notes:Array.isArray(x.notes)?x.notes.map(String):[],note:x.note?String(x.note):"",said:x.said?String(x.said):"",percent:Number.isFinite(x.percent)?Math.min(100,Math.max(0,Math.round(x.percent))):null}));
     // Tests: the score is counted here from the per-item verdicts (Claude's own "score" was sometimes one off);
     // a long text earns its quality percent instead of all or nothing.
     const got=its.reduce((a,x)=>a+(x.percent===null?(x.ok?1:0):x.percent/100),0);
-    return{score:its.length?Math.round(100*got)/100:(Number(res.score)||0),total:its.length?Math.max(n,its.length):(Number(res.total)||n),items:its,summary:String(res.summary||""),mistakes:Array.isArray(res.mistakes)?res.mistakes.map(String):[],drill}}
+    return{score:its.length?Math.round(100*got)/100:(Number(res.score)||0),total:its.length?Math.max(n,its.length):(Number(res.total)||n),items:its,summary:String(res.summary||""),mistakes:Array.isArray(res.mistakes)?res.mistakes.map(String):[]}}
   async function checkSection(s,btn,status){
     if(busy)return;busy=true;btn.disabled=true;const ans=collect(s),vf=voiceFirst(s);
     if(vf&&!pendingAudio[s.key]&&!(subs[s.key]&&subs[s.key].audio)&&!ans.transcript){busy=false;btn.disabled=false;status.textContent=ui("Record your answer first.");return}
@@ -945,7 +979,7 @@ textarea.fin{text-align:left;min-height:4.5em}
         else{try{status.textContent=ui("Uploading your recording…");const r=await assets.upload(await uploadableAudio(file,type),{type});audio={id:r.id,url:r.url,name:file.name,type,bytes:file.size};delete pendingAudio[s.key]}
           catch(e){audioErr=e&&e.code==="too_large"?ui("the recording is over 20 MB"):e&&e.code==="unsupported_type"?ui("the workbook could not accept this audio file"):ui("the upload failed ({why})",{why:(e&&(e.code||e.message))||"?"})}}}
       await saveSub(s,Object.assign({answers:ans,status:"saved",audio:audio||(subs[s.key]&&subs[s.key].audio)||null,audio_error:audioErr||null},sawTranscript(s.key)?{transcript_viewed:true}:{}));
-      if(vf&&!ans.transcript){await saveSub(s,{status:"awaiting_transcript"});busy=false;render();return}
+      if(vf&&!ans.transcript){await saveSub(s,{status:"awaiting_transcript",sent_to_claude:null});status.textContent=ui("Sending…");await sendForTranscript(s);busy=false;render();return}
       if(!sample){status.textContent=ui("Saved. Say \"check\" in chat to get feedback.");busy=false;render();return}
       status.textContent=ui("Claude is checking… usually under a minute.");
       ctl=new AbortController();
@@ -953,7 +987,9 @@ textarea.fin{text-align:left;min-height:4.5em}
       if(!res||!Array.isArray(res.items))throw{code:"invalid_json"};
       const fb=cleanFeedback(res,(s.test.items||[]).filter(it=>it.type!=="upload").length);
       if(vf)for(const r of fb.items)if(r.said)ans[r.id]=r.said;
-      await saveSub(s,{answers:ans,status:"checked",feedback:fb,checked_by:"page",checked_at:now()});
+      /*** ITEMS AIMED AT A RECURRING MISTAKE (rule) RECORD THEIR VERDICT PER RULE, A MISS ON ANY OF ITS ITEMS COUNTS AS WRONG ***/
+      const mr={};for(const it of (s.test.items||[]).filter(it=>it.rule)){const r=fb.items.find(x=>x.id===String(it.id));if(r)mr[it.rule]=mr[it.rule]==="wrong"||!r.ok?"wrong":"right"}
+      await saveSub(s,Object.assign({answers:ans,status:"checked",feedback:fb,checked_by:"page",checked_at:now()},Object.keys(mr).length?{mistake_results:mr}:{}));
       st.phase="drill";saveState();busy=false;render();
     }catch(e){busy=false;btn.disabled=false;status.textContent=sampleMsg(e);if(!sample){btn.textContent=ui("Save answers");render()}}
   }
@@ -961,7 +997,7 @@ textarea.fin{text-align:left;min-height:4.5em}
   // ---------------- drill ----------------
   function renderDrill(sec,s,fb){
     const sub=subs[s.key]||{},drill=(fb&&fb.drill)||[],done=sub.drill_answers;
-    const box=document.createElement("div");box.className="drill";
+    const box=document.createElement("div");box.className=drill.length?"drill":"";
     if(drill.length){
       box.innerHTML="<h2>"+esc(ui("Mistake drill"))+"</h2><div class=\"status\">"+esc(ui("Quick practice on what went wrong - pick the correct form."))+"</div>";
       const ol=document.createElement("ol");ol.className="items";
@@ -986,7 +1022,8 @@ textarea.fin{text-align:left;min-height:4.5em}
     box.append(a);sec.append(box)}
   /*** THE LAST SECTION OF A SITTING (DONE OR SKIPPED) LEADS TO THE BREAK SCREEN, SAVED IN state SO A RELOAD SHOWS IT AGAIN ***/
   async function finishSection(s,patch){const ok=await saved(saveSub(s,patch));
-    if(ok){const next=sections()[st.index+1];go(st.index+1,parts().length&&next&&next.part!==s.part?"break":undefined)}
+    /*** A SITTING WITH pause: false (THE SHORT REVIEW) FLOWS STRAIGHT INTO THE NEXT ONE, NO BREAK SCREEN ***/
+    if(ok){const next=sections()[st.index+1];go(st.index+1,parts().length&&next&&next.part!==s.part&&(parts()[s.part-1]||{}).pause!==false?"break":undefined)}
     return ok}
 
   // ---------------- roleplay ----------------
@@ -1081,8 +1118,8 @@ textarea.fin{text-align:left;min-height:4.5em}
       const state=rpState(s,turns,{recurring_mistakes:(d.mistakes||[]).slice(0,6).map(m=>m.rule)});
       state.conversation=turns.map(t=>t.who==="me"?{actor:"user",message:t.text,correction_given:t.correction||null}:{actor:"claude",message:t.text});
       const prompt=["Review this finished language-learning role-play (JSON at the end). \"user\" is the learner; \"claude\" is the character. Explanations in "+state.explanation_language+".",checkRules(),langRule(),
-        "Score communication 0-10: did the learner reach \"learner_goal\", get their message across and keep the conversation going? Then the main language problems across ALL user messages (each already has its correction_given). Then a MISTAKE DRILL of 3-5 multiple-choice questions on the exact errors in this conversation (then recurring_mistakes), 2-4 short options each, exactly one correct, correct position varied. Each question = a short instruction in the explanation language + ONE target-language sentence with ONE blank ___; every option must fit that same blank, and the correct option put into the blank must give a correct, natural sentence (not «___ étudiante» with verb options). No second blank, no half-translated hints. The question must never contain or describe the correct option - no «un ___ (gâteau, с крышечкой над a)», no naming which accent or letter is right; give the meaning in the explanation language instead («un ___ (торт)»).",
-        'Output exactly one JSON object and nothing else (no prose, no code fence): {"score": 0-10, "total": 10, "summary": "3-4 sentences", "mistakes": ["short rule names"], "items": [], "drill": [{"q": string, "options": [string], "answer": index, "why": string}]}',
+        "Score communication 0-10: did the learner reach \"learner_goal\", get their message across and keep the conversation going? Then the main language problems across ALL user messages (each already has its correction_given).",
+        'Output exactly one JSON object and nothing else (no prose, no code fence): {"score": 0-10, "total": 10, "summary": "3-4 sentences", "mistakes": ["short rule names"], "items": []}',
         "ROLE-PLAY:\n"+JSON.stringify(state,null,1)].join("\n\n");
       try{ctl=new AbortController();const res=await askClaude(prompt,{cache:false,signal:ctl.signal},90000);const fb=cleanFeedback(res||{},10);fb.total=10;
         await saveSub(s,{turns,status:"checked",feedback:fb,checked_by:"page"});st.phase="chat";busy=false;render()}
@@ -1380,8 +1417,9 @@ textarea.fin{text-align:left;min-height:4.5em}
     unsub.push(db.doc("state/"+lang).onSnapshot(sn=>{gotState=sn.exists?sn.data():{};},()=>{}));
     let lessonDoc=null,exDoc=null;
     const pick=async()=>{
-      const prevId=lesson&&lesson.id;lesson=lessonDoc||(exDoc?fromLegacy(exDoc):null);
-      if(lesson&&lesson.id!==prevId){
+      /*** reset_at: THE TUTOR STARTED THIS LESSON OVER - AN OPEN PAGE RELOADS ITS ANSWERS AND PLACE AS FOR A NEW LESSON, SO IT DOESN'T WRITE THE OLD ONES BACK ***/
+      const rev=x=>x?x.id+"|"+(x.reset_at||""):"",prevRev=rev(lesson);lesson=lessonDoc||(exDoc?fromLegacy(exDoc):null);
+      if(lesson&&rev(lesson)!==prevRev){
         const id=lesson.id,got={};
         subs={};if(unsubSubs){unsubSubs();unsubSubs=null}
         // without the saved answers the sections look new, and the next save would replace them: say so
@@ -1416,6 +1454,8 @@ textarea.fin{text-align:left;min-height:4.5em}
     if(!db){$("sub").dataset.src="Sign in to Claude to see your lessons";applyStatic();return}
     window.claude.use("sample").then(s=>{sample=s;setUiLang();render()});
     window.claude.use("assets").then(a=>{assets=a});
+    window.claude.use("dictation").then(d=>{dict=d});
+    window.claude.use("comments").then(c=>{comments=c;render()});
     db.collection("dash").onSnapshot(q=>{dashes={};q.docs.forEach(d=>{if(d.exists)dashes[d.id]=d.data()});
       const ids=Object.keys(dashes).sort();if(ids.length&&(!lang||!dashes[lang]))lang=ids[0];setUiLang();renderLangs();
       if(lang&&!unsub.length)watchLang();else renderViews()},()=>{});
