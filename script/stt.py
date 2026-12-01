@@ -13,7 +13,7 @@ Backends, tried in order (force one with --backend):
             file or the current directory (the learner's languages root keeps
             one there). Layout expected in that folder:
                 whisper.cpp/build/bin/whisper-cli   (or whisper-cli on PATH)
-                models/ggml-<size>.bin              (small > base > tiny preferred)
+                models/ggml-<size>.bin              (large-v3-turbo > medium > small > base > tiny)
             Gives per-token confidence. Works offline once the model is there.
   faster  - `pip install faster-whisper`; downloads a model on first use (needs
             Hugging Face access); per-word confidence

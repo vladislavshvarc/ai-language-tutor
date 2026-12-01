@@ -1,10 +1,10 @@
 #!/bin/sh
-# Download the speech models into script/ (they are not in git: ~4 GB).
+# Download the speech models into script/ (they are not in git: ~5 GB).
 # Plain curl, so it runs in macOS Terminal as well as in Linux - the model files are the same
 # on every platform. If huggingface.co is blocked where you run it, run it on your Mac instead.
 #
-#   sh setup/download_models.sh            # everything (~4.1 GB)
-#   sh setup/download_models.sh fast       # Supertonic + Kokoro + whisper only (~1 GB, no Chatterbox)
+#   sh setup/download_models.sh            # everything (~5.2 GB)
+#   sh setup/download_models.sh fast       # Supertonic + Kokoro + whisper only (~2.1 GB, no Chatterbox)
 #   sh setup/download_models.sh chatterbox # one part: supertonic | kokoro | chatterbox | whisper
 #
 # Already-downloaded files are skipped (re-run after an interrupted download: partial files are
@@ -39,8 +39,8 @@ for part in $want; do
       R="$HF/ResembleAI/chatterbox/resolve/main"
       for f in t3_mtl23ls_v2.safetensors s3gen.pt ve.pt grapheme_mtl_merged_expanded_v1.json Cangjie5_TC.json conds.pt; do
         get "$R/$f" "$TTV/chatterbox/$f"; done ;;
-    whisper) echo "whisper.cpp 'small' model (0.5 GB, MIT) - transcribes voice messages"
-      get "$HF/ggerganov/whisper.cpp/resolve/main/ggml-small.bin" "$STT/ggml-small.bin" ;;
+    whisper) echo "whisper.cpp 'large-v3-turbo' model (1.6 GB, MIT) - transcribes voice messages"
+      get "$HF/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo.bin" "$STT/ggml-large-v3-turbo.bin" ;;
     *) echo "unknown part: $part (supertonic | kokoro | chatterbox | whisper | fast)"; exit 1 ;;
   esac
 done

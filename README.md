@@ -18,7 +18,7 @@ A personal language tutor for Claude: short lessons, instant checks, flashcards 
 
    Any language works - French, Spanish, German, Russian… Claude sets everything else up by itself.
 
-Optional: real voices for listening and voice messages need the speech models (~4 GB): `sh setup/download_models.sh`. Without them the tutor still works.
+Optional: real voices for listening and voice messages need the speech models (~5 GB): `sh setup/download_models.sh`. Without them the tutor still works.
 
 Your progress, words and recordings stay in this folder and never go to git. To update the tutor: `git pull`, then repack and re-upload the skill (step 2).
 

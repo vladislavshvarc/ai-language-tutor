@@ -14,7 +14,7 @@ Prompt (fill in the paths and the two languages):
 
 ```
 You review a language lesson before a learner gets it. You have no other context: judge only what is in the files.
-Lesson: <path to lesson.json> (sections with material, test items, rubric, reveal, cards, roleplay).
+Lesson: <path to lesson.json> (sections with material, test items, rubric, cards, roleplay).
 Grammar unit taught: <path to course/units/<unit>.md>. Learner: <level>, explanations in <explanation language>, learning <target language>.
 Checklist: <path to references/lesson-review.md> - go through every point for every section.
 Do not edit anything. Reply with a list of findings, most serious first, each:

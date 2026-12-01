@@ -183,8 +183,6 @@ textarea{min-height:9em;resize:vertical;line-height:1.6}
 .summary{margin-top:22px;border-top:2px dashed var(--rule-strong);padding-top:14px;display:grid;gap:6px}
 .score{font-family:var(--f-pen);font-size:1.7rem;color:var(--pen);transform:rotate(-2deg);display:inline-block}
 .score.pass{color:var(--ok)}
-.reveal{margin-top:12px}
-.reveal summary{cursor:pointer;color:var(--accent);font-weight:700}
 .empty{text-align:center;padding:40px 20px;color:var(--ink-soft);display:grid;gap:8px;justify-items:center}
 .empty .big{font-family:var(--f-body);font-weight:700;font-size:1.3rem;color:var(--ink)}
 .chip{font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -238,6 +236,8 @@ textarea{min-height:9em;resize:vertical;line-height:1.6}
 .vbtn.on::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}}
 .say{font:inherit;font-size:.95em;border:1px solid transparent;background:var(--accent-soft);color:var(--ink);border-radius:999px;padding:1px 10px;cursor:pointer;white-space:nowrap}
+/* ▶ and ⏸ are glyphs of different widths: a fixed box keeps the button and the text around it still */
+.sico{display:inline-block;width:1em;text-align:center}
 .body a,.instr a,.why a{color:var(--accent)}
 /* flashcards */
 .deckbar{display:flex;justify-content:center;gap:clamp(24px,10vw,110px);margin:16px 0 18px}
@@ -372,12 +372,19 @@ textarea.fin{text-align:left;min-height:4.5em}
   function inline(s){
     return esc(s).replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>")
       .replace(/(^|[^*])\*([^*\s][^*]*)\*/g,"$1<em>$2</em>").replace(/~~([^~]+)~~/g,"<s>$1</s>")
-      .replace(/\[([^\]]+)\]\((\/_blob\/[A-Za-z0-9]+)\)/g,'<button type="button" class="say" data-audio="$2">▶ $1</button>')
+      .replace(/\[([^\]]+)\]\((\/_blob\/[A-Za-z0-9]+)\)/g,'<button type="button" class="say" data-audio="$2"><span class="sico">▶</span> $1</button>')
       .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')}
   // ▶ buttons in lesson text play short audio clips (phonetics examples, words)
-  let sayAudio=null;
+  /*** THE PLAYING BUTTON SHOWS ⏸ UNTIL ITS CLIP ENDS; A SECOND CLICK ON IT PAUSES, A CLICK ON ANOTHER ONE SWITCHES TO IT ***/
+  let sayAudio=null,sayBtn=null;
+  const sayIcon=(b,playing)=>{const i=b&&b.querySelector(".sico");if(i)i.textContent=playing?"\u23F8\uFE0E":"▶"};
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".say");if(!b)return;
-    try{if(sayAudio)sayAudio.pause();sayAudio=new Audio(b.dataset.audio);sayAudio.play().catch(()=>{})}catch(err){}});
+    const same=b===sayBtn&&sayAudio&&!sayAudio.paused;
+    if(sayAudio)sayAudio.pause();sayIcon(sayBtn,false);sayBtn=null;
+    if(same)return;
+    try{const a=new Audio(b.dataset.audio);sayAudio=a;sayBtn=b;
+      a.onended=a.onpause=()=>{if(sayAudio===a)sayIcon(b,false)};
+      sayIcon(b,true);a.play().catch(()=>sayIcon(b,false))}catch(err){}});
   function md(src){
     const lines=String(src||"").replace(/\r/g,"").split("\n");let out=[],i=0;
     while(i<lines.length){const l=lines[i];
@@ -442,14 +449,13 @@ textarea.fin{text-align:left;min-height:4.5em}
     "Correct":"Верно","Not studied yet:":"Ещё не проходили:",
     "⚠️ Your recording was <b>not</b> attached: {err}. Send the file to Claude in the chat - it will transcribe it and comment on your pronunciation.":"⚠️ Запись <b>не</b> прикрепилась: {err}. Отправь файл Claude в чат - он расшифрует его и разберёт произношение.",
     "🎙 Recording attached («{name}»). The page can't listen to audio itself: your tutor transcribes it and comments on pronunciation when you send <i>{msg}</i> in the chat.":"🎙 Запись прикреплена («{name}»). Сама страница слушать аудио не умеет: репетитор расшифрует запись и разберёт произношение, когда ты напишешь в чате <i>{msg}</i>.",
-    "Show the text / transcript again":"Показать текст / расшифровку ещё раз",
     "Saving…":"Сохраняю…","Uploading your recording…":"Загружаю запись…",
     "this page can't store recordings right now (file storage isn't available here)":"страница сейчас не может хранить записи (хранилище файлов недоступно)",
     "the format of «{name}» can't be stored (use .m4a, .mp4 or .webm)":"формат «{name}» нельзя сохранить (нужен .m4a, .mp4 или .webm)",
     "the recording is over 20 MB":"запись больше 20 МБ",
     "Automatic transcription isn't available here - press Check and the recording goes to Claude to transcribe.":"Автоматическая расшифровка здесь недоступна - нажми «Проверить», и запись уйдёт Claude на расшифровку.",
     "Sent to Claude - the check will appear here once your recording is transcribed.":"Отправлено Claude - проверка появится здесь, когда запись расшифруют.",
-    "Send to Claude":"Отправить Claude","Sending…":"Отправляю…",
+    "Send to Claude":"Отправить Claude","Sending…":"Отправляю…","Sent to Claude - your tutor is saving the lesson to your files.":"Отправлено Claude - репетитор сохраняет урок в твои файлы.",
     "Couldn't send to Claude - write «check my speaking» in chat.":"Не получилось отправить Claude - напиши в чате «проверь говорение».",
     "Check my speaking: {id} · {label}":"Проверь говорение: {id} · {label}","the workbook could not accept this audio file":"тетрадь не смогла принять этот аудиофайл","Claude is taking too long to answer. Try again.":"Claude слишком долго не отвечает. Попробуй ещё раз.","Transcript of your recording - fix only words that were misheard":"Расшифровка записи - исправь только то, что распознано неверно","Answer every point in one voice message, then press Check.":"Ответь на все пункты одним голосовым сообщением, потом нажми «Проверить».","Record your answer first.":"Сначала запиши голосовое.","Recording saved. Write «check my speaking» in chat - Claude will transcribe it and check it point by point.":"Запись сохранена. Напиши в чате «проверь говорение» - Claude расшифрует запись и проверит её по пунктам.","Automatic transcription isn't available here - Claude will transcribe the recording when you write «check my speaking» in chat.":"Автоматическая расшифровка здесь недоступна - Claude расшифрует запись, когда ты напишешь в чате «проверь говорение».","You said:":"Ты сказал:","the upload failed ({why})":"загрузка не удалась ({why})",
     "Claude is checking… usually under a minute.":"Claude проверяет… обычно меньше минуты.",
@@ -613,7 +619,7 @@ textarea.fin{text-align:left;min-height:4.5em}
   const subPath=s=>lesson.legacy?"sub/"+safeId(lang+"--"+lesson.id):"sub/"+safeId(lang+"--"+lesson.id+"--"+s.key);
   function fromLegacy(ex){ // older single-exercise docs (ex/<lang>) shown as a one-section lesson
     const sec={key:"main",label:ex.step_label||"",title:ex.title||"Exercise",kind:"lesson",
-      test:{instructions:ex.instructions||"",items:ex.items||[],rubric:ex.rubric||"",reveal:ex.reveal||""}};
+      test:{instructions:ex.instructions||"",items:ex.items||[],rubric:ex.rubric||""}};
     if(ex.body||ex.audio_url)sec.material={instructions:"",body:ex.body||"",audio_url:ex.audio_url||""};
     if(!(ex.items||[]).length){sec.material=sec.material||{body:ex.body||""};sec.test.items=[]}
     return{id:ex.id||"x",legacy:true,target_lang:ex.target_lang||"",sections:[sec]}}
@@ -675,12 +681,12 @@ textarea.fin{text-align:left;min-height:4.5em}
   // learner has listened to the whole recording twice (counted per lesson section, kept in this browser).
   const LISTENS_NEEDED=2,seenTranscript={};
   const listenKey=k=>"listens:"+((lesson&&lesson.id)||"")+":"+k;
-  function playerHTML(m,key,unlocked){
-    let h='<div class="player" data-key="'+esc(key||"")+'"'+(unlocked?' data-unlocked="1"':"")+'><audio controls preload="none" src="'+esc(m.audio_url)+'"></audio>';
+  function playerHTML(m,key){
+    let h='<div class="player" data-key="'+esc(key||"")+'"><audio controls preload="none" src="'+esc(m.audio_url)+'"></audio>';
     if(m.transcript)h+='<div class="ts"><span class="tsnote"></span><button type="button" class="tsbtn" aria-expanded="false" hidden>'+esc(ui("Show the text"))+'</button><div class="tstext body" hidden>'+md(m.transcript)+"</div></div>";
     return h+"</div>"}
   function syncPlayer(pl){
-    const key=pl.dataset.key,n=Number(store.get(listenKey(key))||0),open=pl.dataset.unlocked==="1"||n>=LISTENS_NEEDED;
+    const key=pl.dataset.key,n=Number(store.get(listenKey(key))||0),open=n>=LISTENS_NEEDED;
     const note=pl.querySelector(".tsnote"),btn=pl.querySelector(".tsbtn");if(!btn)return;
     btn.hidden=!open;
     note.textContent=open?"":ui("Listen {n} times to the end - then you can see the text.",{n:LISTENS_NEEDED})+(n?" ("+n+"/"+LISTENS_NEEDED+")":"")}
@@ -689,13 +695,13 @@ textarea.fin{text-align:left;min-height:4.5em}
     const k=listenKey(pl.dataset.key);store.set(k,String(Number(store.get(k)||0)+1));syncPlayer(pl)},true);
   document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest(".tsbtn");if(!b)return;
     const pl=b.closest(".player"),t=pl.querySelector(".tstext"),show=t.hidden;t.hidden=!show;b.setAttribute("aria-expanded",String(show));
-    b.textContent=ui(show?"Hide the text":"Show the text");if(show&&pl.dataset.unlocked!=="1"){seenTranscript[pl.dataset.key]=true;store.set("ts"+listenKey(pl.dataset.key),"1")}});
+    b.textContent=ui(show?"Hide the text":"Show the text");if(show){seenTranscript[pl.dataset.key]=true;store.set("ts"+listenKey(pl.dataset.key),"1")}});
   const sawTranscript=k=>!!seenTranscript[k]||store.get("ts"+listenKey(k))==="1";
-  function materialHTML(m,key,unlocked){
+  function materialHTML(m,key){
     let h="";
     if(m.instructions)h+=instrHTML(m.instructions);
     h+='<div class="body">';
-    if(m.audio_url&&/^(https:|\/)/.test(m.audio_url))h+=playerHTML(m,key,unlocked);
+    if(m.audio_url&&/^(https:|\/)/.test(m.audio_url))h+=playerHTML(m,key);
     if(m.link&&/^https:/.test(m.link.url||""))h+='<p><a class="source" href="'+esc(m.link.url)+'" target="_blank" rel="noopener">▶ '+esc(m.link.label||ui("Open the recording"))+"</a></p>"+(m.link.note?'<p class="note">'+inline(m.link.note)+"</p>":"");
     h+=videosHTML(m.videos);
     h+=md(m.body||"")+"</div>";return h}
@@ -777,7 +783,7 @@ textarea.fin{text-align:left;min-height:4.5em}
       if(comments)comments.canSendToClaude().then(v=>{if(v!=="available"||!status.isConnected)return;
         const b=document.createElement("button");b.type="button";b.className="btn ghost";b.textContent=ui("Send to Claude");
         b.onclick=async()=>{b.disabled=true;status.textContent=ui("Sending…");
-          if(await sendForTranscript(s))render();else{b.disabled=false;status.textContent=ui("Couldn't send to Claude - write «check my speaking» in chat.")}};
+          if(await sendToClaude(s,ui("Check my speaking: {id} · {label}",{id:lesson.id,label:s.label||s.key})+"\n"+subPath(s)))render();else{b.disabled=false;status.textContent=ui("Couldn't send to Claude - write «check my speaking» in chat.")}};
         a.prepend(b)},()=>{})}
     else if(sub.status==="saved"&&!sample){status.textContent=ui("Saved. Say \"check\" in chat to get feedback.");const nx=document.createElement("button");nx.className="btn ghost";nx.type="button";nx.textContent=ui("Skip to the next section →");nx.onclick=()=>finishSection(s,{status:"done"});a.prepend(nx)}
   }
@@ -833,10 +839,10 @@ textarea.fin{text-align:left;min-height:4.5em}
       try{r.start()}catch(e){stopped=true;onUpdate(null,"start")}live.r=r};
     live={stop(){stopped=true;try{live.r&&live.r.stop()}catch(e){}}};go();return true}
   /*** NO TRANSCRIPT IN THE PAGE: THE COMMENT GOES TO THE CLAUDE SESSION WATCHING THIS WORKBOOK, WHICH TRANSCRIBES THE RECORDING WITH STT.PY AND WRITES THE CHECK INTO THE SUB ***/
-  async function sendForTranscript(s){
+  async function sendToClaude(s,text){
     if(!comments||await comments.canSendToClaude().catch(()=>"off")!=="available")return false;
     try{const anchor=await comments.anchorFor($("sec"));
-      await comments.sendToClaude({anchor,text:ui("Check my speaking: {id} · {label}",{id:lesson.id,label:s.label||s.key})+"\n"+subPath(s)});
+      await comments.sendToClaude({anchor,text});
       await saveSub(s,{sent_to_claude:now()});return true}catch(e){return false}}
   function voiceBox(s,it){
     const box=document.createElement("div");box.className="voice";
@@ -937,13 +943,12 @@ textarea.fin{text-align:left;min-height:4.5em}
       n.innerHTML=sub.audio_error?ui("⚠️ Your recording was <b>not</b> attached: {err}. Send the file to Claude in the chat - it will transcribe it and comment on your pronunciation.",{err:esc(ui(sub.audio_error))})
         :ui("🎙 Recording attached («{name}»). The page can't listen to audio itself: your tutor transcribes it and comments on pronunciation when you send <i>{msg}</i> in the chat.",{name:esc(sub.audio.name||"recording"),msg:esc(saveMsg())});
       sec.append(n)}
-    const rv=(s.material&&s.material.hide_in_test!==false?materialHTML(s.material,s.key,true):"")+((s.test&&s.test.reveal)?'<div class="body">'+md(s.test.reveal)+"</div>":"");
-    if(rv){const det=document.createElement("details");det.className="reveal";det.innerHTML="<summary>"+esc(ui("Show the text / transcript again"))+"</summary>"+rv;sec.append(det);initPlayers(det)}}
+  }
 
   function checkPrompt(s,ans){
     const d=dashes[lang]||{},t=s.test||{};
     const vf=voiceFirst(s);
-    const items=(t.items||[]).filter(it=>it.type!=="upload").map((it,k)=>vf?{id:it.id,n:k+1,task_point:it.prompt,hint:it.hint||""}:({id:it.id,n:k+1,type:it.type||"text",prompt:it.prompt,hint:it.hint||"",options:it.options,learner_answer:ans[it.id]||""}));
+    const items=(t.items||[]).filter(it=>it.type!=="upload").map((it,k)=>vf?{id:it.id,n:k+1,task_point:it.prompt,hint:it.hint||""}:({id:it.id,n:k+1,type:it.type||"text",prompt:it.prompt,hint:it.hint||"",options:it.options,rule:it.rule,learner_answer:ans[it.id]||""}));
     const rec=(d.mistakes||[]).slice(0,6).map(m=>"- "+m.rule+(m.example?" (e.g. "+m.example+")":"")).join("\n");
     return["You are checking a language learner's test in their workbook. Be accurate before being thorough: only mark real errors (ungrammatical, wrong word, wrong gender/article, wrong form, wrong or missing accent). Accept any correct variant. Stylistic alternatives go in notes starting with \"more natural:\" and do not make an answer wrong. In a language item (words, grammar, translation, a dictation line) a missing or wrong accent alone: ok=false, say it is the accent. Empty answer: ok=false with the correct answer. Questions about a text or recording: judge the content against the material, the transcript and the rubric; small language slips there (spelling, an accent, a wrong letter: «cuisiner» for cuisinier, «Senegal») are noted but don't fail the item unless they change the meaning - this beats the accent rule; only a dictation line is judged word for word. If a question is ambiguous or its premise does not match the text/transcript (it asks about something that isn't there, or points to the wrong moment), accept every answer consistent with the text, mark it ok and say in a note that the question was unclear - never blame the learner's attention for a flawed question. Each note in this exact form: «the learner's words around the error, with the wrong part in **double asterisks**» -> the corrected words: the rule in one or two short sentences (e.g. «je suis entraîneur **dans l'école**» -> dans une école: школа упоминается впервые -> une); when the error is in a pattern with look-alikes, add one line contrasting them with an example of each (e.g. «un pain au chocolat, une tarte aux pommes» = flavour / main ingredient: à + le/la/les; «un café avec du lait» = something added: avec + du/de la).",
       "Target language: "+langName(lesson.target_lang||lang)+". Level: "+(lesson.level||d.level||"?")+".",
@@ -959,10 +964,11 @@ textarea.fin{text-align:left;min-height:4.5em}
       sawTranscript(s.key)?"Note: the learner opened the transcript of the recording (after listening twice) before answering.":"",
       (t.items||[]).some(it=>it.type==="upload")?"Voice recording attached: "+((subs[s.key]&&subs[s.key].audio)?"yes (pronunciation is reviewed later by the tutor, don't comment on it)":"no"):"",
       (t.items||[]).some(it=>it.type==="long")?"A \"long\" item (writing, retelling) also gets \"percent\": the quality of the text, unless the rubric says how to score it = the share of its sentences without a real error, each missing task point counted as one more wrong sentence. «"+ui("Not studied yet:")+"» slips, punctuation and \"more natural:\" notes don't lower it. A good text with one or two slips scores high, never zero. When the rubric gives a pass rule («all points and no more than 2 real errors»), count the real errors and set \"ok\" by that rule.":"",
-      'Output exactly one JSON object and nothing else (no prose, no code fence): {"items": [{"id": string, "ok": boolean, "corrected": string, "notes": [string], "note": string'+(vf?', "said": string':'')+', "percent": 0-100 (only for type "long")}] (one entry for EVERY item; the page counts the score from "ok", and a "long" item from "percent"), "summary": "2-3 sentences: what went well, the main thing to work on - no score or count in it", "mistakes": ["short rule name per real error"]}'
+      (t.items||[]).some(it=>it.rule)?'An item with "rule" tests that one rule. Besides "ok" (the whole answer) give it "rule_ok": true when the learner applied that rule correctly even if the answer has other errors (a misspelt word, an accent elsewhere), false only when the rule itself is broken or the answer is empty. Note every error as usual - "rule_ok" changes nothing else.':"",
+      'Output exactly one JSON object and nothing else (no prose, no code fence): {"items": [{"id": string, "ok": boolean, "corrected": string, "notes": [string], "note": string'+(vf?', "said": string':'')+((t.items||[]).some(it=>it.rule)?', "rule_ok": boolean (only for an item with "rule")':'')+', "percent": 0-100 (only for type "long")}] (one entry for EVERY item; the page counts the score from "ok", and a "long" item from "percent"), "summary": "2-3 sentences: what went well, the main thing to work on - no score or count in it", "mistakes": ["short rule name per real error"]}'
     ].filter(Boolean).join("\n\n")}
   function cleanFeedback(res,n){
-    const its=(Array.isArray(res.items)?res.items:[]).map(x=>({id:String(x.id),ok:!!x.ok,corrected:String(x.corrected||""),notes:Array.isArray(x.notes)?x.notes.map(String):[],note:x.note?String(x.note):"",said:x.said?String(x.said):"",percent:Number.isFinite(x.percent)?Math.min(100,Math.max(0,Math.round(x.percent))):null}));
+    const its=(Array.isArray(res.items)?res.items:[]).map(x=>({id:String(x.id),ok:!!x.ok,corrected:String(x.corrected||""),notes:Array.isArray(x.notes)?x.notes.map(String):[],note:x.note?String(x.note):"",said:x.said?String(x.said):"",rule_ok:typeof x.rule_ok==="boolean"?x.rule_ok:null,percent:Number.isFinite(x.percent)?Math.min(100,Math.max(0,Math.round(x.percent))):null}));
     // Tests: the score is counted here from the per-item verdicts (Claude's own "score" was sometimes one off);
     // a long text earns its quality percent instead of all or nothing.
     const got=its.reduce((a,x)=>a+(x.percent===null?(x.ok?1:0):x.percent/100),0);
@@ -979,7 +985,7 @@ textarea.fin{text-align:left;min-height:4.5em}
         else{try{status.textContent=ui("Uploading your recording…");const r=await assets.upload(await uploadableAudio(file,type),{type});audio={id:r.id,url:r.url,name:file.name,type,bytes:file.size};delete pendingAudio[s.key]}
           catch(e){audioErr=e&&e.code==="too_large"?ui("the recording is over 20 MB"):e&&e.code==="unsupported_type"?ui("the workbook could not accept this audio file"):ui("the upload failed ({why})",{why:(e&&(e.code||e.message))||"?"})}}}
       await saveSub(s,Object.assign({answers:ans,status:"saved",audio:audio||(subs[s.key]&&subs[s.key].audio)||null,audio_error:audioErr||null},sawTranscript(s.key)?{transcript_viewed:true}:{}));
-      if(vf&&!ans.transcript){await saveSub(s,{status:"awaiting_transcript",sent_to_claude:null});status.textContent=ui("Sending…");await sendForTranscript(s);busy=false;render();return}
+      if(vf&&!ans.transcript){await saveSub(s,{status:"awaiting_transcript",sent_to_claude:null});status.textContent=ui("Sending…");await sendToClaude(s,ui("Check my speaking: {id} · {label}",{id:lesson.id,label:s.label||s.key})+"\n"+subPath(s));busy=false;render();return}
       if(!sample){status.textContent=ui("Saved. Say \"check\" in chat to get feedback.");busy=false;render();return}
       status.textContent=ui("Claude is checking… usually under a minute.");
       ctl=new AbortController();
@@ -987,8 +993,8 @@ textarea.fin{text-align:left;min-height:4.5em}
       if(!res||!Array.isArray(res.items))throw{code:"invalid_json"};
       const fb=cleanFeedback(res,(s.test.items||[]).filter(it=>it.type!=="upload").length);
       if(vf)for(const r of fb.items)if(r.said)ans[r.id]=r.said;
-      /*** ITEMS AIMED AT A RECURRING MISTAKE (rule) RECORD THEIR VERDICT PER RULE, A MISS ON ANY OF ITS ITEMS COUNTS AS WRONG ***/
-      const mr={};for(const it of (s.test.items||[]).filter(it=>it.rule)){const r=fb.items.find(x=>x.id===String(it.id));if(r)mr[it.rule]=mr[it.rule]==="wrong"||!r.ok?"wrong":"right"}
+      /*** ITEMS AIMED AT A RECURRING MISTAKE (rule) RECORD THEIR VERDICT PER RULE, A MISS ON ANY OF ITS ITEMS COUNTS AS WRONG; rule_ok KEEPS A SLIP OUTSIDE THE RULE (A MISSPELT WORD) FROM COUNTING AGAINST IT ***/
+      const mr={};for(const it of (s.test.items||[]).filter(it=>it.rule)){const r=fb.items.find(x=>x.id===String(it.id));if(r)mr[it.rule]=mr[it.rule]==="wrong"||!(r.rule_ok??r.ok)?"wrong":"right"}
       await saveSub(s,Object.assign({answers:ans,status:"checked",feedback:fb,checked_by:"page",checked_at:now()},Object.keys(mr).length?{mistake_results:mr}:{}));
       st.phase="drill";saveState();busy=false;render();
     }catch(e){busy=false;btn.disabled=false;status.textContent=sampleMsg(e);if(!sample){btn.textContent=ui("Save answers");render()}}
@@ -1056,7 +1062,8 @@ textarea.fin{text-align:left;min-height:4.5em}
       'Output exactly one JSON object and nothing else (no prose, no code fence): {"reply": "'+n+'\'s next line", "correction": {"ok": boolean, "corrected": string, "notes": [string]}, "end": boolean}',
       "ROLE-PLAY:\n"+JSON.stringify(state,null,1)].join("\n\n")}
   function renderChat(sec,s){
-    const sub=subs[s.key]||{},turns=sub.turns||[];const r=s.roleplay||{};
+    /*** THE DB DELIVERS FROZEN DOCS: AFTER A RELOAD sub.turns CAN'T BE PUSHED TO, SO THE CHAT WORKS ON ITS OWN COPY ***/
+    const sub=subs[s.key]||{},turns=(sub.turns||[]).slice();const r=s.roleplay||{};
     if(!turns.length&&r.opening){turns.push({who:"them",text:r.opening})}
     const intro=document.createElement("p");intro.className="instr";intro.innerHTML=inline(r.goal_text||r.goal||"");sec.append(intro);
     const chat=document.createElement("div");chat.className="chat";
@@ -1199,7 +1206,7 @@ textarea.fin{text-align:left;min-height:4.5em}
     const wrap=document.createElement("div");wrap.className="fcard";
     const front=mode==="translate"?card.word:card.translation;
     // audio for the word (card.audio) and its example (card.example_audio): /_blob/<id> clips
-    const sayB=(p,l)=>/^\/_blob\/[A-Za-z0-9]+$/.test(p||"")?' <button type="button" class="say" data-audio="'+esc(p)+'" aria-label="'+esc(ui("Listen"))+'">▶'+(l?" "+esc(l):"")+"</button>":"";
+    const sayB=(p,l)=>/^\/_blob\/[A-Za-z0-9]+$/.test(p||"")?' <button type="button" class="say" data-audio="'+esc(p)+'" aria-label="'+esc(ui("Listen"))+'"><span class="sico">▶</span>'+(l?" "+esc(l):"")+"</button>":"";
     const tl=langLabel(lesson.target_lang||lang);
     const ask=card.prompt||(s.prompts&&s.prompts[mode])||{translate:ui("Translate into {lang}",{lang:langLabel(explainLang())}),sentence:ui("Write a short sentence with this word ({lang})",{lang:tl}),choice:ui("Pick the correct word ({lang})",{lang:tl})}[mode];
     wrap.innerHTML='<div class="fmode">'+esc(ask)+'</div><div class="fword"'+(mode==="translate"?' lang="'+esc(lesson.target_lang||"")+'"':"")+">"+esc(front)+
@@ -1291,9 +1298,17 @@ textarea.fin{text-align:left;min-height:4.5em}
     const msg=saveMsg();
     const copyRow='<div class="copyrow"><code>'+esc(msg)+'</code><button type="button" class="btn ghost" id="copymsg">'+esc(ui("Copy"))+'</button></div>';
     if(fx&&fx.status==="saved"||fx&&fx.synced&&fx.status!=="requested"){box.innerHTML='<h2>'+esc(ui("✓ Saved to your files"))+'</h2><p class="note">'+esc(ui("Your tutor saved this lesson{date}. See you next lesson!",{date:fx.saved_at?" ("+String(fx.saved_at).slice(0,10)+")":""}))+"</p>"+(fx.recap?'<div class="body">'+md(fx.recap)+"</div>":"");return box}
+    if(fx&&fx.status==="requested"&&fx.sent_to_claude){
+      box.innerHTML='<h2>'+esc(ui("✓ Lesson finished"))+'</h2>'+(fx.recap?'<div class="body">'+md(fx.recap)+"</div>":"")+'<p class="note">'+esc(ui("Sent to Claude - your tutor is saving the lesson to your files."))+'</p>';return box}
     if(fx&&fx.status==="requested"){
       box.innerHTML='<h2>'+esc(ui("✓ Lesson finished"))+'</h2>'+(fx.recap?'<div class="body">'+md(fx.recap)+"</div>":"")+'<p class="note">'+esc(ui("Saved in the workbook. To write it into your progress files, send this to Claude in the chat (it is also picked up automatically at the start of your next session):"))+'</p>'+copyRow;
-      wireCopy(box,msg);return box}
+      wireCopy(box,msg);
+      /*** THE AUTOMATIC SEND AFTER «FINISH» CAN FAIL (NO WATCHING SESSION, THE GESTURE TOO OLD AFTER THE RECAP): OFFER IT AGAIN ON A FRESH CLICK ***/
+      if(comments)comments.canSendToClaude().then(v=>{if(v!=="available"||!box.isConnected)return;
+        const b=document.createElement("button");b.type="button";b.className="btn";b.textContent=ui("Send to Claude");
+        b.onclick=async()=>{b.disabled=true;if(await sendToClaude(FINISH,msg+"\n"+subPath(FINISH)))render();else b.disabled=false};
+        box.querySelector(".copyrow").prepend(b)},()=>{});
+      return box}
     box.innerHTML='<p class="instr">'+esc(ui("Done for today? Finish the lesson - Claude writes a short recap here, and your tutor saves everything (answers, mistakes, new words, flashcard results) to your files."))+'</p><div class="actions"><button type="button" class="btn" id="finishbtn">'+esc(ui("✓ Finish - save the lesson"))+'</button><span class="status" role="status"></span></div>';
     const btn=box.querySelector("#finishbtn"),status=box.querySelector(".status");
     btn.onclick=async()=>{if(busy)return;busy=true;btn.disabled=true;status.textContent=ui("Saving…");
@@ -1306,7 +1321,8 @@ textarea.fin{text-align:left;min-height:4.5em}
             "Markdown, at most 120 words: one line on how it went overall; **Got right** - 2-3 bullets; **Work on** - the 2-3 most important mistakes with the correct form; **Next time** - one line.",
             'Reply with only JSON: {"recap": "markdown"}'].filter(Boolean).join("\n\n"),{cache:false,signal:ctl.signal});
           recap=String((r&&r.recap)||"")}catch(e){}}
-      try{await saveSub(FINISH,{status:"requested",finished_at:now(),topic:lesson.topic||"",digest,new_words:newWords,recap});busy=false;render()}
+      try{await saveSub(FINISH,{status:"requested",finished_at:now(),topic:lesson.topic||"",digest,new_words:newWords,recap});
+        status.textContent=ui("Sending…");await sendToClaude(FINISH,msg+"\n"+subPath(FINISH));busy=false;render()}
       catch(e){busy=false;btn.disabled=false;status.textContent=ui("Couldn't save just now - try again.")}};
     return box}
   function wireCopy(box,msg){const b=box.querySelector("#copymsg");if(!b)return;

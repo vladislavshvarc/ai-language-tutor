@@ -2,7 +2,7 @@
 
 Offline neural voices used by `../tts.py` for listening dialogues, word clips and example sentences. Everything runs on this computer - no internet needed after setup.
 
-**Models (once):** `sh ../../setup/download_models.sh` - they are not in git (~4 GB).
+**Models (once):** `sh ../../setup/download_models.sh` - they are not in git (~5 GB).
 
 **Setup each session:** `sh setup_engines.sh all` (about 1-2 minutes; without `all` only Supertonic and Kokoro - enough for word clips). Then `python3 ../tts.py --lang fr --list-voices`.
 
